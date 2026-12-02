@@ -388,7 +388,7 @@ async function measure(root, opts = {}) {
   if (!opts.quiet && !r.days) console.log(`No Claude Code or Codex work found for ${path.basename(root)} in this computer's logs.`);
   else if (!opts.quiet) {
     console.log(`${r.prompts} prompt${r.prompts === 1 ? '' : 's'} · ${r.hours} agent hours · ${r.days} day${r.days === 1 ? '' : 's'} · ${fmt(r.tokens_written)} tokens written`);
-    console.log(`${r.first ?? '-'} to ${r.last ?? '-'} · ${r.sessions} sessions · saved ${path.relative(process.cwd(), file) || file}`);
+    console.log(`${r.first ?? '-'} to ${r.last ?? '-'} · ${r.sessions} session${r.sessions === 1 ? '' : 's'} · saved ${path.relative(process.cwd(), file) || file}`);
   }
   return r;
 }

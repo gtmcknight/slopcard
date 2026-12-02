@@ -1,0 +1,31 @@
+{
+ "slopcard": 1,
+ "project": "slopcard",
+ "measured": "2026-12-02T03:46:07.479Z",
+ "prompts": 21,
+ "hours": 2.2,
+ "days": 1,
+ "tokens_written": 532534,
+ "sessions": 1,
+ "first": "2026-12-01",
+ "last": "2026-12-01",
+ "tools": [
+  "claude-code"
+ ],
+ "by_day": {
+  "2026-12-01": {
+   "prompts": 21,
+   "hours": 2.2
+  }
+ },
+ "also": [
+  "receipts"
+ ],
+ "site": {
+  "url": "https://taylor.fyi/slopcard",
+  "name": "Slopcard",
+  "slug": "taylor-fyi-slopcard",
+  "page": "https://taylor.fyi/slopcard/r/taylor-fyi-slopcard",
+  "badge": "https://taylor.fyi/slopcard/badge/taylor-fyi-slopcard.svg"
+ }
+}
