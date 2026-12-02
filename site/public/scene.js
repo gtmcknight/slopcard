@@ -1,5 +1,6 @@
-// Slopcard's hero: Taylor (the taylor.fyi walker) walks in, drops to all fours and eats slop out of a trough, beside
-// Slopcard's own card. Drawn in his pixels: one sprite pixel is three CSS pixels (two on a phone). Reduced motion: he's
+// Slopcard's Taylor (the taylor.fyi walker). At the top he holds up Slopcard's own card ([data-hold]). At the foot
+// ([data-scene]) he walks in, drops to all fours and eats out of a trough of slop, and every other bite flips a little
+// Clawd (Claude Code's guy, as the homepage draws him) out of it. Drawn in his pixels: one sprite pixel is three CSS pixels (two on a phone). Reduced motion: he's
 // already eating.
 //
 // Taylor is the walker from taylor.fyi, drawn the same way, by its own code (person() below, from the homepage's
@@ -219,18 +220,32 @@ function rigAt(k) {
   return mix(KEYS[i], KEYS[i + 1], ease(q - i));
 }
 
+  // the top: Taylor standing, his near arm up, the card's bottom corner in his hand (the card is the page's own,
+  // laid over the canvas, and his hand is drawn over the card)
+  const hold = document.querySelector('[data-hold]');
+  function drawHold() {
+    const cv2 = hold.querySelector('canvas'), held = hold.querySelector('.held'), g2 = cv2.getContext('2d');
+    const S = hold.clientWidth >= 250 ? 3 : 2, w = 48, h = 70;
+    cv2.width = w; cv2.height = h; cv2.style.width = w * S + 'px'; cv2.style.height = h * S + 'px';
+    g2.imageSmoothingEnabled = false; setCtx(g2);
+    const [hx, hy] = person(16, h - 1, 60, 1, 'stand', 0, 0, false, '#1c1c1c', { t: 2.5, e: 0.12 });
+    held.style.left = Math.round(hx * S - 6) + 'px';
+    held.style.bottom = Math.round((h - hy) * S - 10) + 'px';
+  }
+  if (hold) { drawHold(); addEventListener('resize', drawHold); }
+
   const el = document.querySelector('[data-scene]');
   if (!el) return;
   const cv = el.querySelector('canvas'), g = cv.getContext('2d');
-  const PEN = '#1c1c1c', SLOP = '#02ca76', SHINE = '#b8f5d6', H = 60;
+  const PEN = '#1c1c1c', PAGE = '#ffffff', SLOP = '#8e8e8c', CLAWD = '#d97757', H = 60;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let W = 0, HT = 0, FLOOR = 6, last = 0, trough = 0, stop = 0, start = 0, bits = [], lastBite = -1, raf = 0;
+  let W = 0, HT = 0, FLOOR = 6, last = 0, trough = 0, stop = 0, start = 0, guys = [], lastBite = -1, raf = 0, eaten = [];
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
   function size() {
-    const S = el.clientWidth >= 600 ? 3 : 2; // CSS pixels per sprite pixel
+    const S = +el.dataset.scale || (el.clientWidth >= 600 ? 3 : 2); // CSS pixels per sprite pixel (data-scale sets it, data-at where the trough's middle is)
     W = Math.round(el.clientWidth / S); HT = Math.round(el.clientHeight / S); FLOOR = Math.round(12 / S); // (the floor: 12 CSS px up, where the card stands)
     cv.width = W; cv.height = HT; g.imageSmoothingEnabled = false; setCtx(g);
-    trough = W - 50 - Math.round(176 / S); stop = trough - 19; // (his hands land just short of it, his head reaches over) // the trough's left end (the card stands past its right end); where he stops
+    trough = +el.dataset.at ? Math.round(W * +el.dataset.at - 25) : W - 50 - Math.round(48 / S); stop = trough - 19; // (his hands land just short of it, his head reaches over) // the trough's left end (the card stands past its right end); where he stops
   }
   const floorY = () => HT - FLOOR;
   // the trough, in his pixels: dithered planks, an outline, two legs; the slop is drawn after him, so his face goes in
@@ -244,29 +259,45 @@ function rigAt(k) {
       if (edge || plank || BAYER[(iy & 3) * 4 + (ix & 3)] < 5) g.fillRect(ix, iy, 1, 1);
     }
   }
-  // the slop: soft mounds over the rim that slowly heave, a shine on each, drips down the front. Drawn before him, so
-  // his arms and shoulders stay on top; then again only round his head (face), so his face goes in and nothing else.
+  // the slop: soft mounds over the rim in his art's ink, dithered, that slowly heave. Drawn before him, so his arms
+  // and shoulders stay on top; then again only round his head, so his face goes in and nothing else.
   function drawSlop(t, face) {
-    const y = floorY(), x = trough, top = y - RIM, hs = [];
-    for (let ix = x + 1; ix < x + TW - 1; ix++) hs.push(3 + Math.round(1.8 * Math.sin((ix - x) * 0.32 + t * 0.0015) + 0.8 * Math.sin((ix - x) * 0.71)));
-    g.fillStyle = SLOP;
-    if (face) {
-      hs.forEach((h, i) => { for (let iy = top - h; iy <= top; iy++) if (Math.hypot(x + 1 + i - face[0], iy - face[1]) <= 5.5) g.fillRect(x + 1 + i, iy, 1, 1); });
-      return;
+    const y = floorY(), x = trough, top = y - RIM;
+    for (let ix = x + 1; ix < x + TW - 1; ix++) {
+      const h = Math.max(0, 3 + Math.round(1.8 * Math.sin((ix - x) * 0.32 + t * 0.0015) + 0.8 * Math.sin((ix - x) * 0.71) - (eaten[ix - x] || 0)));
+      for (let iy = top - h; iy < top; iy++) {
+        if (face && Math.hypot(ix - face[0], iy - face[1]) > 5.5) continue;
+        g.fillStyle = iy === top - h || ix === x + 1 || ix === x + TW - 2 ? PEN : BAYER[(iy & 3) * 4 + (ix & 3)] < 2 ? PEN : SLOP;
+        g.fillRect(ix, iy, 1, 1);
+      }
     }
-    hs.forEach((h, i) => g.fillRect(x + 1 + i, top - h, 1, h + 1));
-    for (const [dx, len] of [[7, 5], [19, 3], [33, 6], [43, 2]]) g.fillRect(x + dx, top + 1, 2, len), g.fillRect(x + dx, top + 1 + len, 1, 1);
-    g.fillStyle = SHINE;
-    hs.forEach((h, i) => { if (i > 0 && i < hs.length - 1 && h > hs[i - 1] && h >= hs[i + 1]) g.fillRect(x + i, top - h + 1, 1, 1); });
   }
-  // drops thrown up by a bite: sprite px per frame (at 60 a second), falling back down
-  function drawBits(k) {
-    g.fillStyle = SLOP;
-    bits = bits.filter((b) => b.y < floorY() - RIM + 2 || b.x < trough);
-    for (const b of bits) { b.vy += 0.16 * k; b.x += b.vx * k; b.y += b.vy * k; g.fillRect(Math.round(b.x), Math.round(b.y), b.s, b.s); }
+  // a little Clawd, as the homepage draws him (a block body, nubs for arms, four legs, his eyes the gaps), standing on y
+  function clawd(x, y, step = 0, arms = 0) {
+    const bw = 10, bh = 6, l = x - (bw >> 1), tp = y - 2 - bh;
+    g.fillStyle = CLAWD;
+    g.fillRect(l, tp, bw, bh);
+    g.fillRect(l - 2, tp + 2 - arms * 3, 2, 2); g.fillRect(l + bw, tp + 2 - arms * 3, 2, 2);
+    (step % 2 ? [-5, -3, 2, 4] : [-4, -2, 1, 3]).forEach((dx) => g.fillRect(x + dx, tp + bh, 1, 2));
+    g.fillStyle = PAGE;
+    g.fillRect(x - 3, tp + 1, 1, 2); g.fillRect(x + 2, tp + 1, 1, 2);
   }
-  function splash() {
-    for (let i = 0; i < 5; i++) bits.push({ x: trough + 6 + Math.random() * 8, y: floorY() - RIM - 4, vx: (Math.random() - 0.4) * 1.1, vy: -1.3 - Math.random() * 1.1, s: Math.random() < 0.5 ? 1 : 2 });
+  // the ones he's flipped out: up in an arc, down on the floor, then off at a run behind the card
+  function drawGuys(k) {
+    guys = guys.filter((c) => c.x < W + 12);
+    for (const c of guys) {
+      if (!c.down) { c.vy += 0.16 * k; c.x += c.vx * k; c.y += c.vy * k; if (c.y >= floorY()) { c.y = floorY(); c.down = true; } }
+      else c.x += 0.9 * k;
+      clawd(Math.round(c.x), Math.round(c.y), c.down ? Math.floor(c.x / 3) : 0, c.down ? 0 : 1);
+    }
+  }
+  // a Clawd jumps out of the far end, away from him
+  function flip() {
+    if (guys.length < 4) guys.push({ x: trough + TW - 12 + Math.random() * 6, y: floorY() - RIM - 2, vx: 0.6 + Math.random() * 0.5, vy: -2.4 - Math.random() * 0.6 });
+  }
+  // a mouthful: the slop under his face goes down (and creeps back while he chews)
+  function bite(fx) {
+    for (let i = -4; i <= 4; i++) { const c = Math.round(fx - trough) + i; if (c >= 0 && c < TW) eaten[c] = Math.min(5, (eaten[c] || 0) + (Math.abs(i) < 3 ? 1.2 : 0.6)); }
   }
   // where he is at time t (ms since he started): walking, going down, or eating
   const WALK_V = 0.075; // sprite px per ms
@@ -288,10 +319,12 @@ function rigAt(k) {
       if (still) k = 2.6;
       else if (s < 1.0) k = (s / 1.0) * 2; // down onto all fours
       else {
-        // eating: a dip every 0.7 s, a breath every five bites
-        const e = s - 1.0, cycle = e % 4.2, bite = Math.floor(e / 0.7);
-        k = cycle > 3.5 ? 2.2 : 2.3 + 0.7 * Math.abs(Math.sin((Math.PI * (e % 0.7)) / 0.7));
-        if (cycle <= 3.5 && e % 0.7 > 0.3 && bite !== lastBite) { lastBite = bite; splash(); }
+        // eating: a dip into the slop, then chewing (small nods) with his head up; every fifth, a breather
+        const e = s - 1.0, n = Math.floor(e / 1.15), u = e % 1.15;
+        if (n % 5 === 4) k = 2.15;
+        else if (u < 0.45) k = 2.35 + 0.65 * Math.sin((Math.PI * u) / 0.45);
+        else k = 2.4 + (Math.floor((u - 0.45) / 0.12) % 2 ? 0.1 : 0);
+        if (n % 5 !== 4 && u > 0.22 && n !== lastBite) { lastBite = n; bite(stop + 23); if (n % 2 === 1) flip(); }
       }
       const rig = rigAt(k), cR = Math.cos(rig.rot), sR = Math.sin(rig.rot);
       person(stop, floorY(), H, 1, 'stand', 0, 0, false, PEN, null, 0, rig);
@@ -299,7 +332,9 @@ function rigAt(k) {
       face = [stop + cR + 23.4 * sR, floorY() - rig.hip + sR - 23.4 * cR];
     }
     if (face) drawSlop(now, face);
-    drawBits(k60);
+    if (still) { clawd(trough + TW + 14, floorY(), 0, 1); clawd(trough + 30, floorY() - RIM - 4, 0, 0); }
+    for (let i = 0; i < TW; i++) if (eaten[i]) eaten[i] = Math.max(0, eaten[i] - 0.004 * k60); // (it creeps back)
+    drawGuys(k60);
     if (!still) raf = requestAnimationFrame(frame);
   }
   size();
