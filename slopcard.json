@@ -1,14 +1,14 @@
 {
  "slopcard": 1,
  "project": "slopcard",
- "measured": "2026-12-02T03:46:07.479Z",
- "prompts": 21,
- "hours": 2.2,
- "days": 1,
- "tokens_written": 532534,
- "sessions": 1,
+ "measured": "2026-12-02T18:53:30.591Z",
+ "prompts": 22,
+ "hours": 2.3,
+ "days": 2,
+ "tokens_written": 541333,
+ "sessions": 2,
  "first": "2026-12-01",
- "last": "2026-12-01",
+ "last": "2026-12-02",
  "tools": [
   "claude-code"
  ],
@@ -16,16 +16,20 @@
   "2026-12-01": {
    "prompts": 21,
    "hours": 2.2
+  },
+  "2026-12-02": {
+   "prompts": 1,
+   "hours": 0
   }
  },
- "also": [
-  "receipts"
- ],
  "site": {
   "url": "https://taylor.fyi/slopcard",
   "name": "Slopcard",
   "slug": "taylor-fyi-slopcard",
   "page": "https://taylor.fyi/slopcard/r/taylor-fyi-slopcard",
   "badge": "https://taylor.fyi/slopcard/badge/taylor-fyi-slopcard.svg"
- }
+ },
+ "also": [
+  "receipts"
+ ]
 }

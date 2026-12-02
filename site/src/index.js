@@ -193,8 +193,10 @@ main{max-width:760px;margin:0 auto;padding:32px 24px 96px}
 .top{display:flex;align-items:center;justify-content:space-between;height:48px}
 .top a{text-decoration:none;font-weight:500}
 .top a.mark{font-weight:700;display:inline-flex;align-items:center;gap:6px}
-.hero{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-top:48px}
-.slop{flex:none;width:280px;height:auto}
+.hero{margin-top:48px;max-width:600px}
+.scene{position:relative;height:216px;margin-top:16px}
+.scene canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.prop{position:absolute;left:calc(100% - 162px);bottom:12px;width:360px;transform-origin:0 100%;transform:scale(.42) rotate(-6deg);pointer-events:none}
 h1{margin:0 0 16px;font-size:56px;line-height:1.05;letter-spacing:-.035em;font-weight:700;text-wrap:balance}
 .lede{margin:0 0 24px;font-size:19px;color:var(--quiet);text-wrap:pretty}
 .button{display:inline-flex;align-items:center;height:44px;padding:0 20px;border-radius:8px;background:var(--ink);color:#fff;font-weight:500;text-decoration:none;transition:transform .15s cubic-bezier(.16,1,.3,1)}
@@ -237,7 +239,7 @@ dl.facts dt{font-weight:700;margin-top:16px}
 dl.facts dt:first-child{margin-top:0}
 dl.facts dd{margin:4px 0 0;color:var(--quiet)}
 footer.foot{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:14px;color:var(--quiet);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}footer.foot p{margin:0}
-@media (max-width:640px){.wall{grid-template-columns:1fr 1fr;gap:20px 12px}.hero{flex-direction:column-reverse;align-items:flex-start;margin-top:24px;gap:8px}.slop{width:168px}h1{font-size:40px}.lede{font-size:17px}.paste{flex-direction:column}.copy{align-self:flex-start}figure{padding:32px 16px 40px;margin-left:-8px;margin-right:-8px}.wall li{flex-direction:column;align-items:flex-start;gap:4px}}
+@media (max-width:640px){.wall{grid-template-columns:1fr 1fr;gap:20px 12px}.hero{margin-top:24px}.scene{height:180px}.prop{left:calc(100% - 128px);transform:scale(.32) rotate(-6deg)}h1{font-size:40px}.lede{font-size:17px}.paste{flex-direction:column}.copy{align-self:flex-start}figure{padding:32px 16px 40px;margin-left:-8px;margin-right:-8px}.wall li{flex-direction:column;align-items:flex-start;gap:4px}}
 </style>
 </head>
 <body>
@@ -245,12 +247,13 @@ footer.foot{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);fo
   <nav class="top"><a class="mark" href="${base}/">${markSvg(20)}slopcard</a><a href="${base}/skill.md">skill.md</a></nav>
 
   <div class="hero">
-    <div>
-      <h1>Proof of slop</h1>
-      <p class="lede">A badge that shows how much work went into a site made with AI: the prompts, hours and days, counted from your agents' own logs.</p>
-      <a class="button" href="#how">Get your slopcard</a>
-    </div>
-    <img class="slop" src="${base}/taylor.webp" alt="Taylor, from taylor.fyi, holding up a slopcard dripping green slime" width="280" height="345">
+    <h1>Proof of slop</h1>
+    <p class="lede">A badge that shows how much work went into a site made with AI: the prompts, hours and days, counted from your agents' own logs.</p>
+    <a class="button" href="#how">Get your slopcard</a>
+  </div>
+  <div class="scene" data-scene role="img" aria-label="Taylor walks in, drops to all fours and eats slop out of a trough, next to Slopcard's own card">
+    <canvas></canvas>
+    <div class="prop" inert>${card({ ...(self || hero), image: null }, base)}</div>
   </div>
 
   <figure>
@@ -332,6 +335,7 @@ footer.foot{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);fo
   <footer class="foot"><p>Made by <a href="https://taylor.fyi">Taylor McKnight</a>.</p>${self ? badgeLink(base, self) : ''}</footer>
 </main>
 <script async src="${base}/embed.js"></script>
+<script defer src="${base}/scene.js"></script>
 <script>
 // tabs
 const tabs = [...document.querySelectorAll('[role="tab"]')];
@@ -688,7 +692,8 @@ export default {
         const real = await D.prepare('SELECT * FROM cards WHERE url = ? AND listed = 1 ORDER BY updated DESC LIMIT 1').bind(EXAMPLE.url).first();
         const hero = real ? { ...real, by_day: JSON.parse(real.by_day), tools: JSON.parse(real.tools) } : EXAMPLE;
         // (Slopcard's own slopcard, in the footer like everyone else's, once it has one)
-        const self = await D.prepare('SELECT slug, prompts, days FROM cards WHERE url = ? ORDER BY updated DESC LIMIT 1').bind(base).first();
+        const own = await D.prepare('SELECT * FROM cards WHERE url = ? ORDER BY updated DESC LIMIT 1').bind(base).first();
+        const self = own ? { ...own, by_day: JSON.parse(own.by_day), tools: JSON.parse(own.tools) } : null;
         return html(landing(base, (results || []).filter((r) => r.url !== EXAMPLE.url), hero, self), 200, { 'cache-control': 'public, max-age=60' });
       }
       let m = p.match(/^\/r\/([a-z0-9-]{1,64})$/);
