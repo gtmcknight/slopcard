@@ -207,7 +207,7 @@ const STAND = P(30.3, 0, 0, [[1.6, -2, 0], [-0.9, -2, 0]], [[0.05, 0.25], [-0.05
 const CROUCH = P(22, 0.25, 0, [[1.6, -2, 0], [-0.9, -2, 0]], [[0.3, 0.5], [0.2, 0.5]]);
 const KNEEL = P(16.5, 0.15, 0, [[-13, -1.6, 2.75], [-13.6, -1.6, 2.75]], [[0.15, 0.3], [0.05, 0.3]]);
 const FOURS = P(16, 1.3, -0.45, [[-13, -1.6, 2.75], [-13.6, -1.6, 2.75]], [[0.0, 0.08], [-0.08, 0.08]]);
-const EAT = P(14.5, 1.62, 0.3, [[-13, -1.6, 2.75], [-13.6, -1.6, 2.75]], [[-0.8, 1.7], [-0.88, 1.7]]); // (elbows bent back as his face goes down, hands on the floor outside the trough)
+const EAT = P(14.5, 1.8, 0.3, [[-13, -1.6, 2.75], [-13.6, -1.6, 2.75]], [[-0.9, 2.0], [-0.98, 2.0]]); // (butt up, head right down in the trough, elbows bent, hands on the floor outside it)
 const mix = (A, B, t) => ({
   hip: lerp(A.hip, B.hip, t), rot: lerp(A.rot, B.rot, t), headTilt: lerp(A.headTilt, B.headTilt, t), lean: 0,
   feet: A.feet.map((f, i) => ({ a: [lerp(f[0], B.feet[i][0], t), lerp(f[1], B.feet[i][1], t)], ph: lerp(f[2], B.feet[i][2], t) })),
@@ -239,7 +239,7 @@ function rigAt(k) {
   const cv = el.querySelector('canvas'), g = cv.getContext('2d');
   const PEN = '#1c1c1c', PAGE = '#ffffff', SLOP = '#8e8e8c', CLAWD = '#d97757', H = 60;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let W = 0, HT = 0, FLOOR = 6, last = 0, trough = 0, stop = 0, start = 0, guys = [], lastBite = -1, raf = 0, eaten = [];
+  let W = 0, HT = 0, FLOOR = 6, last = 0, trough = 0, stop = 0, start = 0, guys = [], lastBite = -1, served = -1, raf = 0, eaten = [];
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
   function size() {
     const S = +el.dataset.scale || (el.clientWidth >= 600 ? 3 : 2); // CSS pixels per sprite pixel (data-scale sets it, data-at where the trough's middle is)
@@ -321,7 +321,7 @@ function rigAt(k) {
   }
   // a mouthful: the slop under his face goes down (and creeps back while he chews)
   function bite(fx) {
-    for (let i = -4; i <= 4; i++) { const c = Math.round(fx - trough) + i; if (c >= 0 && c < TW) eaten[c] = Math.min(5, (eaten[c] || 0) + (Math.abs(i) < 3 ? 1.2 : 0.6)); }
+    for (let i = -4; i <= 4; i++) { const c = Math.round(fx - trough) + i; if (c >= 0 && c < TW) eaten[c] = Math.min(5, (eaten[c] || 0) + (Math.abs(i) < 3 ? 0.5 : 0.25)); }
   }
   // where he is at time t (ms since he started): walking, going down, or eating
   const WALK_V = 0.075; // sprite px per ms
@@ -334,24 +334,28 @@ function rigAt(k) {
     drawTrough();
     drawSlop(now);
     let face = null;
-    let x = stop, k = 3;
+    let x = stop, k = 3, shake = 0;
     if (!still && t < walkMs) {
       x = from + t * WALK_V;
       person(Math.round(x), floorY(), H, 1, 'walk', 0, x - from, false, PEN);
     } else {
       const s = (t - walkMs) / 1000;
-      if (still) k = 2.6;
+      if (still) k = 2.9;
       else if (s < 1.0) k = (s / 1.0) * 2; // down onto all fours
       else {
-        // eating: a dip into the slop, then chewing (small nods) with his head up; every fifth, a breather
-        const e = s - 1.0, n = Math.floor(e / 1.15), u = e % 1.15;
-        if (n % 5 === 4) k = 2.15;
-        else if (u < 0.45) k = 2.35 + 0.65 * Math.sin((Math.PI * u) / 0.45);
-        else k = 2.4 + (Math.floor((u - 0.45) / 0.12) % 2 ? 0.1 : 0);
-        if (n % 5 !== 4 && u > 0.22 && n !== lastBite) { lastBite = n; bite(stop + 24); }
-        if (n % 3 === 0 && u < 0.05 && !guys.some((c) => c.phase === 'in')) serve();
+        // eating: his head goes in and stays in, rooting about (a quick shake); every 5.2 s he comes up to chew, just as
+        // a Clawd gets there with more, and goes back in
+        const e = s - 1.0, C = 5.2, n = Math.floor(e / C), u = e % C, walkT = (W + 10 - (trough + TW + 7)) / 0.55 / 60;
+        if (u >= Math.max(0, 4.0 - walkT) && served !== n) { served = n; serve(); }
+        if (e < 0.4) k = 2 + 0.9 * (e / 0.4);
+        else if (u < 4.0) { k = 2.9; shake = Math.sin(e * 40) > 0 ? 1 : -1; const b = Math.floor(e / 0.45); if (b !== lastBite) { lastBite = b; bite(stop + 24); } }
+        else if (u < 4.3) k = 2.9 - 0.75 * ((u - 4.0) / 0.3);
+        else if (u < 4.9) k = 2.15 + (Math.floor((u - 4.3) / 0.14) % 2 ? 0.08 : 0);
+        else k = 2.15 + 0.75 * ((u - 4.9) / 0.3);
       }
-      const rig = rigAt(k), cR = Math.cos(rig.rot), sR = Math.sin(rig.rot);
+      const rig = rigAt(k);
+      if (shake) { rig.headTilt += 0.16 * shake; rig.rot += 0.03 * shake; }
+      const cR = Math.cos(rig.rot), sR = Math.sin(rig.rot);
       person(stop, floorY(), H, 1, 'stand', 0, 0, false, PEN, null, 0, rig);
       // (his head's middle, as person() places it: up(1.0, -23.4) in the turned torso's frame)
       face = [stop + cR + 23.4 * sR, floorY() - rig.hip + sR - 23.4 * cR];
