@@ -80,18 +80,33 @@ async function sha256(s) {
 }
 
 // ---------- the card ----------
-// The mark: Slop, a green blob with two eyes (a drop of the slime on the card), traced from a drawing.
 // At small sizes the eyes get bigger, like a font's hinting, so they still read at 16px.
-const BLOB_VB = '30 48 734 503';
-const BLOB_BODY = '<g transform="translate(0.000000,600.000000) scale(0.100000,-0.100000)"><path d="M3740 5453 c-286 -27 -404 -45 -605 -93 -753 -179 -1375 -605 -1745 -1193 -62 -98 -149 -269 -245 -477 -102 -222 -166 -322 -310 -490 -554 -643 -629 -1314 -209 -1873 341 -454 939 -675 2049 -756 446 -33 1966 -41 2375 -12 878 62 1359 155 1740 337 930 445 1066 1463 308 2309 -133 149 -213 276 -324 520 -186 409 -333 634 -569 871 -482 484 -1134 777 -1889 849 -140 13 -474 18 -576 8z m-295 -1824 c258 -126 256 -483 -4 -611 -70 -35 -205 -33 -283 4 -275 128 -252 512 38 623 60 23 186 15 249 -16z m1357 -1 c281 -130 247 -538 -51 -625 -205 -59 -410 82 -428 295 -21 257 243 439 479 330z"/></g>';
-const GREEN = '#02ca76';
-const blobInner = (small = true, eye = '#111') => `<g fill="${GREEN}">${BLOB_BODY}</g><g fill="${eye}"><circle cx="${small ? 322 : 330}" cy="267" r="${small ? 47 : 33}"/><circle cx="${small ? 473 : 465}" cy="267" r="${small ? 47 : 33}"/></g>`;
-const markSvg = (w) => `<svg width="${w}" height="${Math.round((w * 503) / 734)}" viewBox="${BLOB_VB}" aria-hidden="true">${blobInner(w < 40)}</svg>`;
+// The mark: a pig made of slop (slop is what pigs eat), traced from a drawing. Below 40px the eyes, snout and
+// nostrils are drawn bigger so they still read in a 24px badge.
+const PIG_VB = '14 13 794 635';
+const PIG_W = 794, PIG_H = 635;
+const PIG_BODY = '<g transform="translate(0.000000,660.000000) scale(0.100000,-0.100000)"><path d="M1885 6419 c-502 -78 -748 -653 -559 -1306 30 -105 93 -249 138 -318 l32 -50 -77 -87 c-261 -296 -400 -555 -489 -913 -54 -217 -103 -315 -251 -500 -314 -393 -454 -714 -489 -1126 -73 -833 568 -1569 1330 -1526 220 13 357 53 610 178 285 140 378 169 550 169 240 0 426 -93 613 -307 327 -373 714 -528 1147 -458 319 52 536 188 880 550 153 160 265 209 475 209 137 1 142 0 245 -37 273 -99 369 -124 525 -134 429 -28 896 236 1171 663 301 466 385 1098 228 1717 -114 452 -336 920 -609 1283 -96 128 -217 274 -269 323 -45 43 -45 34 12 129 191 315 242 754 126 1094 -71 210 -218 363 -408 424 -369 120 -1005 -145 -1337 -556 l-36 -45 -88 34 c-764 290 -1404 289 -2089 -4 -58 -25 -110 -45 -114 -45 -5 0 -37 37 -73 82 -270 343 -845 612 -1194 557z"/></g>';
+const pigInner = (small = true) => {
+  const up = small ? 8 : 0, down = small ? 6 : 0, er = small ? 52 : 30, nr = small ? 27 : 20, sx = small ? 1.12 : 1, spread = small ? 1.25 : 1;
+  return `<g fill="#fc5297">${PIG_BODY}</g><ellipse cx="428" cy="${361 + down}" rx="${87.5 * sx}" ry="${79.0 * sx}" fill="#fdb6d3"/>` +
+    `<g fill="#e2407f">${[-32.5, 32.5].map((dx) => `<ellipse cx="${428 + dx * spread}" cy="${354 + down}" rx="${nr}" ry="${nr * 1.15}"/>`).join('')}</g>` +
+    `<g fill="#111"><circle cx="329" cy="${262 - up}" r="${er}"/><circle cx="528" cy="${262 - up}" r="${er}"/></g>`;
+};
+// A site's share image, made small by Cloudflare's image resizing when the zone has it on (RESIZE=1): `w` pixels
+// wide, in the browser's best format. Without it, the image as the site has it.
+let RESIZE = false;
+const artSrc = (base, slug, w) => {
+  const path = `/art/${encodeURIComponent(slug)}`;
+  if (!RESIZE) return base + path;
+  const u = new URL(base);
+  return `${u.origin}/cdn-cgi/image/width=${w},quality=80,format=auto${u.pathname.replace(/\/$/, '')}${path}`;
+};
+const markSvg = (w) => `<svg width="${w}" height="${Math.round((w * PIG_H) / PIG_W)}" viewBox="${PIG_VB}" aria-hidden="true">${pigInner(w < 40)}</svg>`;
 
 function card(r, base, { dark = false } = {}) {
   const bars = sparkDays(r, 28);
   const max = Math.max(...bars, 0.1);
-  const art = r.image ? `<div class="art"><img src="${base}/art/${esc(r.slug)}" alt="" decoding="async"></div>` : '';
+  const art = r.image ? `<div class="art"><img src="${esc(artSrc(base, r.slug, 720))}" alt="" decoding="async"></div>` : '';
   return `<article class="card${dark ? ' dark' : ''}${art ? '' : ' plain'}" aria-label="Slopcard for ${esc(host(r.url))}">
   ${art}
   <div class="body">
@@ -171,7 +186,7 @@ ${CARD_CSS}`;
 function landing(base, wall, hero, self = null) {
   const ask = 'Read and follow taylor.fyi/slopcard/skill.md to put a slopcard on my site, ';
   const wallHTML = wall.length
-    ? `<ul class="wall">${wall.map((r) => `<li><a class="tile" href="${base}/r/${esc(r.slug)}">${r.image ? `<img src="${base}/art/${esc(r.slug)}" alt="" loading="lazy" decoding="async">` : `<span class="noart">${markSvg(48)}</span>`}<b>${esc(r.name)}</b><span class="n"><strong>${num(r.prompts)}</strong> prompts · ${plural(r.days, 'day', 'days')}</span></a><a class="out" href="${esc(r.url)}" rel="ugc noopener" target="_blank">${esc(host(r.url))}</a></li>`).join('')}</ul>`
+    ? `<ul class="wall">${wall.map((r) => `<li><a class="tile" href="${base}/r/${esc(r.slug)}">${r.image ? `<img src="${esc(artSrc(base, r.slug, 640))}" alt="" loading="lazy" decoding="async">` : `<span class="noart">${markSvg(48)}</span>`}<b>${esc(r.name)}</b><span class="n"><strong>${num(r.prompts)}</strong> prompts · ${plural(r.days, 'day', 'days')}</span></a><a class="out" href="${esc(r.url)}" rel="ugc noopener" target="_blank">${esc(host(r.url))}</a></li>`).join('')}</ul>`
     : `<p class="empty">No sites yet. Put the badge on yours and it shows up here.</p>`;
   return HEAD(base, `${NAME}: proof of slop`, 'A badge that shows how much work went into a site made with AI: the prompts, hours and days, counted from your agents\' own logs.', '/') + `<style>${BASE_CSS}
 main{max-width:760px;margin:0 auto;padding:32px 24px 96px}
@@ -497,7 +512,7 @@ function badge(r, dark) {
   const w = Math.ceil(33 + nw + ww + 12);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="24" viewBox="0 0 ${w} 24" role="img" aria-label="${esc(alt)}">
 <title>${esc(alt)}</title>
-<rect width="${w}" height="24" rx="12" fill="${c.bg}"/><svg x="9" y="6" width="18" height="${((18 * 503) / 734).toFixed(1)}" viewBox="${BLOB_VB}">${blobInner(true)}</svg><text x="33" y="16.5" fill="${c.fg}" ${font} font-weight="700" textLength="${nw}" lengthAdjust="spacing">${n}</text><text x="${33 + nw}" y="16.5" fill="${c.fg}" ${font} font-weight="500" textLength="${ww}" lengthAdjust="spacing" xml:space="preserve">${word}</text>
+<rect width="${w}" height="24" rx="12" fill="${c.bg}"/><svg x="9" y="${((24 - (18 * PIG_H) / PIG_W) / 2).toFixed(1)}" width="18" height="${((18 * PIG_H) / PIG_W).toFixed(1)}" viewBox="${PIG_VB}">${pigInner(true)}</svg><text x="33" y="16.5" fill="${c.fg}" ${font} font-weight="700" textLength="${nw}" lengthAdjust="spacing">${n}</text><text x="${33 + nw}" y="16.5" fill="${c.fg}" ${font} font-weight="500" textLength="${ww}" lengthAdjust="spacing" xml:space="preserve">${word}</text>
 </svg>`;
 }
 
@@ -657,6 +672,7 @@ async function badgeSeen(env, r, req) {
 // ---------- routing ----------
 export default {
   async fetch(req, env, ctx) {
+    RESIZE = env.RESIZE === '1';
     const url = new URL(req.url);
     const base = (env.BASE || url.origin).replace(/\/$/, '');
     const p = url.pathname.replace(/\/+$/, '') || '/';
