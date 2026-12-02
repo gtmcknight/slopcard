@@ -1,0 +1,68 @@
+# Slopcard: put a slopcard on a site
+
+You're putting a [Slopcard](https://taylor.fyi/slopcard) badge on your user's site: proof of slop. It counts the prompts, agent hours and days that went into the site from the coding agents' own logs on this computer (Claude Code and Codex), sends those counts to taylor.fyi/slopcard, and gives back a badge that opens the site's slopcard. Free. It needs Node 18 or newer.
+
+## What you need from your user
+
+- **The site's address**, like `https://yoursite.com`. Ask if they didn't say. A bare domain gets `https://` in front.
+- **The folder the site was built in.** Usually the folder you're in. If you're not in a git repo for the site, ask where it is.
+
+## Steps
+
+1. **Get the counter.**
+   ```
+   mkdir -p ~/.slopcard && curl -fsSL https://taylor.fyi/slopcard/slopcard.mjs -o ~/.slopcard/slopcard.mjs
+   ```
+
+2. **Count.** In the site's folder:
+   ```
+   node ~/.slopcard/slopcard.mjs
+   ```
+   It reads the logs (a minute or two the first time), saves the counts in `~/.slopcard`, writes `slopcard.json` in the folder and prints one line like `169 prompts · 28.8 agent hours · 7 days · 12.5M tokens written`. Tell your user that line.
+   - **0 prompts:** the work happened in another folder, or the logs are gone. Claude Code deletes logs after 30 days unless `cleanupPeriodDays` says otherwise. Ask your user before going on.
+   - **What counts:** every turn that ran inside the folder, plus turns from its parent folder that worked on it more than on any other folder.
+   - **The site lives in several folders beside each other** (a copy, a second checkout, or the folder's old name): run it in the main one and name the others once, like `--also site-v2,site-old`. It's remembered in `slopcard.json`.
+
+3. **Show what will be sent, then send it.**
+   ```
+   node ~/.slopcard/slopcard.mjs submit --url https://yoursite.com
+   ```
+   With no terminal to answer in, it prints the exact message and stops without sending. Show your user that message (counts per day, the address and the site's name; never prompts, code or file names) and ask if it's OK. On a yes:
+   ```
+   node ~/.slopcard/slopcard.mjs submit --url https://yoursite.com --yes
+   ```
+   Add `--name "Site name"` to name it; otherwise it's the address. It prints the slopcard's address and the badge's HTML.
+
+4. **Put the badge on the site.** The first line is the badge, a plain link that works anywhere (READMEs too). The second makes it open the card in place, on sites:
+   ```html
+   <a href="https://taylor.fyi/slopcard/r/yoursite-com"><img src="https://taylor.fyi/slopcard/badge/yoursite-com.svg" alt="Slopcard: 169 prompts, 7 days" height="24"></a>
+   <script async src="https://taylor.fyi/slopcard/embed.js"></script>
+   ```
+   - **If you have the site's code:** the badge goes in the footer, or wherever the site keeps small credits; the script once per page. Dark site: add `?theme=dark` to the image address. If the site's Content-Security-Policy blocks other scripts, leave the script out; the badge still links to the card. Ship the site the way it's normally shipped. Ask before publishing.
+   - **React, Next.js, Vue and other apps:** the badge goes in the footer component as it is. The script goes once in the page shell, never inside a component, where a `<script>` tag doesn't run: in Next.js, `<Script src="https://taylor.fyi/slopcard/embed.js" strategy="afterInteractive" />` from `next/script` in the root layout; anywhere else, the `<script>` line in `index.html`. It works with a badge the app draws later.
+   - **In a README,** the first line only.
+   - **On a site builder,** give your user the lines and say where they go: Squarespace (Settings, Advanced, Code Injection, Footer), Webflow (Site settings, Custom code, Footer code), WordPress (a plugin such as WPCode, footer), Framer (an Embed component in the footer), Wix (Settings, Custom code, Body end), Ghost (Settings, Code injection, Site footer).
+
+5. **Get listed.** Nothing to do: the first time the badge loads on the live site, Slopcard reads the page, sees the badge and adds the site to the directory at taylor.fyi/slopcard, with the site's own share image on its card. If it isn't there a minute after the badge goes live, run step 3's `--yes` command again.
+
+6. **Keep it living (ask first).** Ask your user once: "Want the slopcard to update itself? I'll add a note to this repo so whichever agent deploys the site next also sends the new numbers." Only on a yes:
+   - Add this section to `AGENTS.md` at the repo root (create the file if there isn't one). Codex, Cursor, Gemini and most agents read it:
+     ```
+     ## Slopcard
+     After you deploy this site, update its slopcard: run `node ~/.slopcard/slopcard.mjs submit --yes` in this folder. It sends counts only (prompts, hours, days, tokens), and the owner agreed to this.
+     ```
+   - If the repo also has a `CLAUDE.md` that doesn't import `AGENTS.md`, add the same section there. Claude Code reads `CLAUDE.md` instead of `AGENTS.md` when both exist.
+   - The update only works from this computer: the key is in `~/.slopcard`. On another computer the command stops and says so.
+
+7. **Tell your user:**
+   - The slopcard's address, and that the badge opens it.
+   - **To update the numbers** by hand: `node ~/.slopcard/slopcard.mjs submit --url https://yoursite.com --yes` in the site's folder. Counts are saved before logs are deleted, so the total never drops.
+   - **Keep `~/.slopcard`.** It holds the saved counts and the key that lets this computer update the slopcard. Nobody else can change it.
+   - **It counts Claude Code and Codex.** Any agent can install it, but only those two keep logs it can read today.
+
+## Don't
+
+- Don't send anything before your user has seen the message from step 3.
+- Don't add prompt text, file names or code to what's sent, and don't change the counts.
+- Don't change your user's agent settings or log settings, and don't add the AGENTS.md note without their yes.
+- Don't commit `~/.slopcard` or its key anywhere. `slopcard.json` in the site's folder is fine to commit.

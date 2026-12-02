@@ -1,0 +1,21 @@
+{
+  // Slopcard: the landing page, slopcard pages, badges, the modal script and the submit API.
+  // Served at taylor.fyi/slopcard through the taylor-fyi router (APPS slopcard: 'SLOPCARD'), which strips /slopcard.
+  "name": "slopcard",
+  "main": "src/index.js",
+  "compatibility_date": "2026-10-20",
+  // (fetching a builder's page or share image goes out over the public internet, even for a page on taylor.fyi itself)
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  "workers_dev": false,
+  "preview_urls": false,
+  // (the counter and the skill live at the repo's root; deploys and dev copy them in to serve, so there's one of each)
+  "build": { "command": "cp ../slopcard.mjs ../skill.md public/" },
+  "assets": { "directory": "public", "binding": "ASSETS" },
+  "vars": { "BASE": "https://taylor.fyi/slopcard" },
+  "d1_databases": [
+    // (created 2026-12-01 in the RHPS account, region ENAM; the Worker makes its own tables on first use.
+    // preview_database_id only names the LOCAL test database on this machine, so local data stays put)
+    { "binding": "DB", "database_name": "slopcard", "database_id": "421c3dee-37a2-4679-a708-fa643b338ef7", "preview_database_id": "00000000-0000-0000-0000-000000000000" }
+  ],
+  "observability": { "enabled": true }
+}

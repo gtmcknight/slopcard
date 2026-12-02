@@ -1,0 +1,8 @@
+.DS_Store
+node_modules/
+site/.wrangler/
+# copied in from the root by the site's build (see site/wrangler.jsonc)
+site/public/slopcard.mjs
+site/public/skill.md
+# research and design drafts: the counts behind them come from one person's agent logs
+lab/
