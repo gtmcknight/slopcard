@@ -1,6 +1,6 @@
 // Slopcard's Taylor (the taylor.fyi walker). At the top he holds up Slopcard's own card ([data-hold]). At the foot
-// ([data-scene]) he walks in, drops to all fours and eats out of a trough of slop, and every other bite flips a little
-// Clawd (Claude Code's guy, as the homepage draws him) out of it. Drawn in his pixels: one sprite pixel is three CSS pixels (two on a phone). Reduced motion: he's
+// ([data-scene]) he walks in, drops to all fours and eats out of a trough of slop, and little Clawds (Claude Code's guy,
+// as the homepage draws him) keep it full: each walks in with a lump of slop over his head and tips it in. Drawn in his pixels: one sprite pixel is three CSS pixels (two on a phone). Reduced motion: he's
 // already eating.
 //
 // Taylor is the walker from taylor.fyi, drawn the same way, by its own code (person() below, from the homepage's
@@ -207,7 +207,7 @@ const STAND = P(30.3, 0, 0, [[1.6, -2, 0], [-0.9, -2, 0]], [[0.05, 0.25], [-0.05
 const CROUCH = P(22, 0.25, 0, [[1.6, -2, 0], [-0.9, -2, 0]], [[0.3, 0.5], [0.2, 0.5]]);
 const KNEEL = P(16.5, 0.15, 0, [[-13, -1.6, 2.75], [-13.6, -1.6, 2.75]], [[0.15, 0.3], [0.05, 0.3]]);
 const FOURS = P(16, 1.3, -0.45, [[-13, -1.6, 2.75], [-13.6, -1.6, 2.75]], [[0.0, 0.08], [-0.08, 0.08]]);
-const EAT = P(14.5, 1.62, 0.3, [[-13, -1.6, 2.75], [-13.6, -1.6, 2.75]], [[-0.6, 1.6], [-0.68, 1.6]]); // (elbows bent back as his face goes down, hands still on the floor)
+const EAT = P(14.5, 1.62, 0.3, [[-13, -1.6, 2.75], [-13.6, -1.6, 2.75]], [[-0.8, 1.7], [-0.88, 1.7]]); // (elbows bent back as his face goes down, hands on the floor outside the trough)
 const mix = (A, B, t) => ({
   hip: lerp(A.hip, B.hip, t), rot: lerp(A.rot, B.rot, t), headTilt: lerp(A.headTilt, B.headTilt, t), lean: 0,
   feet: A.feet.map((f, i) => ({ a: [lerp(f[0], B.feet[i][0], t), lerp(f[1], B.feet[i][1], t)], ph: lerp(f[2], B.feet[i][2], t) })),
@@ -245,7 +245,7 @@ function rigAt(k) {
     const S = +el.dataset.scale || (el.clientWidth >= 600 ? 3 : 2); // CSS pixels per sprite pixel (data-scale sets it, data-at where the trough's middle is)
     W = Math.round(el.clientWidth / S); HT = Math.round(el.clientHeight / S); FLOOR = Math.round(12 / S); // (the floor: 12 CSS px up, where the card stands)
     cv.width = W; cv.height = HT; g.imageSmoothingEnabled = false; setCtx(g);
-    trough = +el.dataset.at ? Math.round(W * +el.dataset.at - 25) : W - 50 - Math.round(48 / S); stop = trough - 19; // (his hands land just short of it, his head reaches over) // the trough's left end (the card stands past its right end); where he stops
+    trough = +el.dataset.at ? Math.round(W * +el.dataset.at - 25) : W - 50 - Math.round(48 / S); stop = trough - 16; // (his hands land at its near end, his head goes in over the wall) // the trough's left end (the card stands past its right end); where he stops
   }
   const floorY = () => HT - FLOOR;
   // the trough, in his pixels: dithered planks, an outline, two legs; the slop is drawn after him, so his face goes in
@@ -272,28 +272,52 @@ function rigAt(k) {
       }
     }
   }
-  // a little Clawd, as the homepage draws him (a block body, nubs for arms, four legs, his eyes the gaps), standing on y
-  function clawd(x, y, step = 0, arms = 0) {
+  // a little Clawd, as the homepage draws him (a block body, nubs for arms, four legs, his eyes the gaps), standing on
+  // y; look: -1 left, 1 right; arms up when he's carrying
+  function clawd(x, y, step = 0, arms = 0, look = 0) {
     const bw = 10, bh = 6, l = x - (bw >> 1), tp = y - 2 - bh;
     g.fillStyle = CLAWD;
     g.fillRect(l, tp, bw, bh);
-    g.fillRect(l - 2, tp + 2 - arms * 3, 2, 2); g.fillRect(l + bw, tp + 2 - arms * 3, 2, 2);
+    if (arms) { g.fillRect(l - 1, tp - 3, 1, 5); g.fillRect(l + bw, tp - 3, 1, 5); } else { g.fillRect(l - 2, tp + 2, 2, 2); g.fillRect(l + bw, tp + 2, 2, 2); }
     (step % 2 ? [-5, -3, 2, 4] : [-4, -2, 1, 3]).forEach((dx) => g.fillRect(x + dx, tp + bh, 1, 2));
     g.fillStyle = PAGE;
-    g.fillRect(x - 3, tp + 1, 1, 2); g.fillRect(x + 2, tp + 1, 1, 2);
+    g.fillRect(x - 3 + look, tp + 1, 1, 2); g.fillRect(x + 2 + look, tp + 1, 1, 2);
+    return tp;
   }
-  // the ones he's flipped out: up in an arc, down on the floor, then off at a run behind the card
+  // a lump of slop, its middle at (x, y)
+  function lump(x, y) {
+    [[-2, 2], [-4, 4], [-4, 4], [-3, 3]].forEach(([a, b], i) => {
+      for (let ix = a; ix <= b; ix++) { g.fillStyle = i === 0 || ix === a || ix === b ? PEN : SLOP; g.fillRect(Math.round(x) + ix, Math.round(y) - 2 + i, 1, 1); }
+    });
+  }
+  // the Clawds that keep it full: in from the right with a lump over his head, up on the trough's far end to tip it
+  // in, and back off the way he came. A new one every few seconds while Taylor eats.
   function drawGuys(k) {
-    guys = guys.filter((c) => c.x < W + 12);
+    const end = trough + TW + 7;
+    guys = guys.filter((c) => !(c.phase === 'out' && c.x > W + 12));
     for (const c of guys) {
-      if (!c.down) { c.vy += 0.16 * k; c.x += c.vx * k; c.y += c.vy * k; if (c.y >= floorY()) { c.y = floorY(); c.down = true; } }
-      else c.x += 0.9 * k;
-      clawd(Math.round(c.x), Math.round(c.y), c.down ? Math.floor(c.x / 3) : 0, c.down ? 0 : 1);
+      if (c.phase === 'in') { c.x -= 0.55 * k; if (c.x <= end) { c.x = end; c.phase = 'tip'; c.t = 0; } }
+      else if (c.phase === 'tip') {
+        c.t += k;
+        if (c.t >= 22 && !c.plop) { // (in: the trough fills back up, and heaps where it landed)
+          c.plop = true;
+          for (let i = 0; i < TW; i++) eaten[i] = Math.max(0, (eaten[i] || 0) - 1.5);
+          for (let i = -5; i <= 5; i++) eaten[TW - 9 + i] = Math.min(eaten[TW - 9 + i] || 0, -2.5 + Math.abs(i) * 0.4);
+        }
+        if (c.t >= 34) c.phase = 'out';
+      } else c.x += 0.7 * k;
+      // a hop as he throws it up and over
+      const hop = c.phase === 'tip' && c.t < 12 ? Math.round(3 * Math.sin((Math.PI * c.t) / 12)) : 0;
+      const walking = c.phase !== 'tip', top = clawd(Math.round(c.x), floorY() - hop, walking ? Math.floor(c.x / 3) : 0, c.phase === 'in' || (c.phase === 'tip' && c.t < 14), c.phase === 'out' ? 1 : -1);
+      if (c.phase === 'in') lump(c.x, top - 5);
+      if (c.phase === 'tip' && c.t < 22) {
+        const u = c.t / 22, x0 = c.x, y0 = top - 5, x1 = trough + TW - 9, y1 = floorY() - RIM - 3;
+        lump(x0 + (x1 - x0) * u, y0 + (y1 - y0) * u - 9 * Math.sin(Math.PI * u));
+      }
     }
   }
-  // a Clawd jumps out of the far end, away from him
-  function flip() {
-    if (guys.length < 4) guys.push({ x: trough + TW - 12 + Math.random() * 6, y: floorY() - RIM - 2, vx: 0.6 + Math.random() * 0.5, vy: -2.4 - Math.random() * 0.6 });
+  function serve() {
+    if (guys.length < 3) guys.push({ x: W + 10, phase: 'in', t: 0 });
   }
   // a mouthful: the slop under his face goes down (and creeps back while he chews)
   function bite(fx) {
@@ -324,16 +348,17 @@ function rigAt(k) {
         if (n % 5 === 4) k = 2.15;
         else if (u < 0.45) k = 2.35 + 0.65 * Math.sin((Math.PI * u) / 0.45);
         else k = 2.4 + (Math.floor((u - 0.45) / 0.12) % 2 ? 0.1 : 0);
-        if (n % 5 !== 4 && u > 0.22 && n !== lastBite) { lastBite = n; bite(stop + 23); if (n % 2 === 1) flip(); }
+        if (n % 5 !== 4 && u > 0.22 && n !== lastBite) { lastBite = n; bite(stop + 24); }
+        if (n % 3 === 0 && u < 0.05 && !guys.some((c) => c.phase === 'in')) serve();
       }
       const rig = rigAt(k), cR = Math.cos(rig.rot), sR = Math.sin(rig.rot);
       person(stop, floorY(), H, 1, 'stand', 0, 0, false, PEN, null, 0, rig);
       // (his head's middle, as person() places it: up(1.0, -23.4) in the turned torso's frame)
       face = [stop + cR + 23.4 * sR, floorY() - rig.hip + sR - 23.4 * cR];
     }
-    if (face) drawSlop(now, face);
-    if (still) { clawd(trough + TW + 14, floorY(), 0, 1); clawd(trough + 30, floorY() - RIM - 4, 0, 0); }
-    for (let i = 0; i < TW; i++) if (eaten[i]) eaten[i] = Math.max(0, eaten[i] - 0.004 * k60); // (it creeps back)
+    if (face) { drawTrough(); drawSlop(now, face); } // (the trough's side over him: his head goes in, behind it)
+    if (still) { const tp = clawd(trough + TW + 7, floorY(), 0, 1, -1); lump(trough + TW + 7, tp - 5); }
+    for (let i = 0; i < TW; i++) if (eaten[i]) eaten[i] = eaten[i] > 0 ? Math.max(0, eaten[i] - 0.004 * k60) : Math.min(0, eaten[i] + 0.01 * k60); // (dents creep back, heaps settle)
     drawGuys(k60);
     if (!still) raf = requestAnimationFrame(frame);
   }
