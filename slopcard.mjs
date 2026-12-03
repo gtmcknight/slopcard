@@ -458,7 +458,7 @@ async function submit(root) {
   r.site = { url, name, slug: body.slug, page: body.page, badge: body.badge };
   writeJSON(file, r);
   console.log(`\nSent. Slopcard: ${body.page}`);
-  console.log(body.listed ? `Listed at ${BASE}.` : `It joins the directory at ${BASE} by itself the first time the badge loads on ${url}.`);
+  console.log(body.listed ? `Listed at ${BASE}/directory.` : `It joins the directory at ${BASE}/directory by itself the first time the badge loads on ${url}.`);
   printBadge(r);
 }
 

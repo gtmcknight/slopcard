@@ -4,7 +4,7 @@
 
 Proof of slop. A badge for sites built with AI agents that shows how much work went into them: the prompts, agent hours and days, counted from the agents' own logs.
 
-The badge opens the site's card. Sites with a badge are listed at [taylor.fyi/slopcard](https://taylor.fyi/slopcard).
+The badge opens the site's card. Sites with a badge are listed at [taylor.fyi/slopcard/directory](https://taylor.fyi/slopcard/directory).
 
 ## Get one
 

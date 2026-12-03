@@ -159,6 +159,7 @@ const SLIME = '<svg class="slime" viewBox="0 0 368 110" aria-hidden="true"><g fi
 
 // ---------- pages ----------
 const badgeLink = (base, r, dark = false) => `<a class="badge" href="${base}/r/${esc(r.slug)}"><img src="${base}/badge/${esc(r.slug)}.svg${dark ? '?theme=dark' : ''}" alt="Slopcard: ${plural(r.prompts, 'prompt', 'prompts')}, ${plural(r.days, 'day', 'days')}" height="24"></a>`;
+const NAV = (base, here = '') => `<nav class="top" aria-label="Slopcard"><a class="mark" href="${base}/">${markSvg(20)}slopcard</a><span class="links"><a href="${base}/"${here === 'home' ? ' aria-current="page"' : ''}>Home</a><a href="${base}/directory"${here === 'directory' ? ' aria-current="page"' : ''}>Directory</a></span></nav>`;
 const HEAD = (base, title, desc, path, extra = '', image = `${base}/og.png`) => `<!doctype html>
 <html lang="en">
 <head>
@@ -183,25 +184,26 @@ body{margin:0;background:#fff;color:var(--ink);font:400 17px/1.55 var(--sans);-w
 a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
 a:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px}
 .badge{display:block;line-height:0;border-radius:6px}
+.top a{text-decoration:none}
+.top .mark{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+.top .links{display:flex;gap:20px}
+.top .links a{font-weight:500;color:var(--quiet)}
+.top .links a:hover,.top .links a[aria-current]{color:var(--ink)}
 ${CARD_CSS}`;
 
-function landing(base, wall, hero, self = null) {
-  const ask = 'Read and follow taylor.fyi/slopcard/skill.md to put a slopcard on my site, ';
-  const wallHTML = wall.length
-    ? `<ul class="wall">${wall.map((r) => `<li><a class="tile" href="${base}/r/${esc(r.slug)}">${r.image ? `<img src="${esc(artSrc(base, r.slug, 640))}" alt="" loading="lazy" decoding="async">` : `<span class="noart">${markSvg(48)}</span>`}<b>${esc(r.name)}</b><span class="n"><strong>${num(r.prompts)}</strong> prompts · ${plural(r.days, 'day', 'days')}</span></a><a class="out" href="${esc(r.url)}" rel="ugc noopener" target="_blank">${esc(host(r.url))}</a></li>`).join('')}</ul>`
-    : `<p class="empty">No sites yet. Put the badge on yours and it shows up here.</p>`;
-  return HEAD(base, `${NAME}: proof of slop`, 'A badge that shows how much work went into a site made with AI: the prompts, hours and days, counted from your agents\' own logs.', '/') + `<style>${BASE_CSS}
+const SITE_CSS = `
 main{max-width:760px;margin:0 auto;padding:32px 24px 64px}
 .top{display:flex;align-items:center;justify-content:space-between;height:48px}
-.top a{text-decoration:none;font-weight:500}
-.top a.mark{font-weight:700;display:inline-flex;align-items:center;gap:6px}
 .hero{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-top:48px}
 .hold{position:relative;flex:none;width:260px;height:340px}
 .hold canvas{position:absolute;left:0;bottom:0;image-rendering:pixelated;pointer-events:none}
 .held{position:absolute;left:0;bottom:0;width:0;pointer-events:none}
-.held-in{position:relative;width:360px;transform:scale(.44) rotate(4deg);transform-origin:0 100%}
-.art.pig{display:grid;place-items:center;background:#f3f1ec}.art.pig svg{width:44%;height:auto}
-.slime{position:absolute;left:-4px;top:calc(100% - 14px);width:368px;height:110px}
+.held-in{position:relative;width:144px;transform:rotate(4deg);transform-origin:0 100%}
+.mini{background:#fff;border-radius:12px;overflow:hidden;text-align:center;padding-bottom:20px;box-shadow:0 0 0 1px rgba(10,10,10,.06),0 1px 1px rgba(10,10,10,.06),0 12px 32px rgba(10,10,10,.14)}
+.mini .pig{display:grid;place-items:center;height:96px;background:var(--ground)}
+.mini .n{margin:12px 0 0;font:700 40px/1 var(--mono);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.mini .l{margin:4px 0 0;font:500 14px/1 var(--sans);color:var(--quiet)}
+.slime{position:absolute;left:-3px;top:calc(100% - 6px);width:calc(100% + 6px);height:auto;overflow:visible}
 .slime .drop{animation:drop 3.2s cubic-bezier(.5,0,.9,.6) infinite 1.2s;opacity:0}
 @keyframes drop{0%{transform:none;opacity:0}8%{opacity:1}70%{transform:translateY(0);opacity:1}100%{transform:translateY(90px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.slime .drop{animation:none;opacity:1}}
@@ -249,12 +251,22 @@ dl.facts dt{font-weight:700;margin-top:16px}
 dl.facts dt:first-child{margin-top:0}
 dl.facts dd{margin:4px 0 0;color:var(--quiet)}
 footer.foot{display:flex;justify-content:flex-end;padding:12px 24px 32px}
-@media (max-width:640px){.wall{grid-template-columns:1fr 1fr;gap:20px 12px}.hero{flex-direction:column;align-items:flex-start;margin-top:24px}.hold{width:230px;height:280px}.held-in{transform:scale(.36) rotate(4deg)}.scene{height:180px}h1{font-size:40px}.lede{font-size:17px}.paste{flex-direction:column}.copy{align-self:flex-start}figure{padding:32px 16px 40px;margin-left:-8px;margin-right:-8px}.wall li{flex-direction:column;align-items:flex-start;gap:4px}}
-</style>
+@media (max-width:640px){.wall{grid-template-columns:1fr 1fr;gap:20px 12px}.hero{flex-direction:column;align-items:flex-start;margin-top:24px}.hold{width:230px;height:280px}.held-in{width:120px}.mini .pig{height:80px}.scene{height:180px}h1{font-size:40px}.lede{font-size:17px}.paste{flex-direction:column}.copy{align-self:flex-start}figure{padding:32px 16px 40px;margin-left:-8px;margin-right:-8px}.wall li{flex-direction:column;align-items:flex-start;gap:4px}}
+.intro{margin:48px 0 40px}
+`;
+
+// the directory: every listed site's tile
+const wallList = (base, wall) => wall.length
+  ? `<ul class="wall">${wall.map((r) => `<li><a class="tile" href="${base}/r/${esc(r.slug)}">${r.image ? `<img src="${esc(artSrc(base, r.slug, 640))}" alt="" loading="lazy" decoding="async">` : `<span class="noart">${markSvg(48)}</span>`}<b>${esc(r.name)}</b><span class="n"><strong>${num(r.prompts)}</strong> prompts · ${plural(r.days, 'day', 'days')}</span></a><a class="out" href="${esc(r.url)}" rel="ugc noopener" target="_blank">${esc(host(r.url))}</a></li>`).join('')}</ul>`
+  : `<p class="empty">No sites yet. Put the badge on yours and it shows up here.</p>`;
+
+function landing(base, hero, self = null) {
+  const ask = 'Read and follow taylor.fyi/slopcard/skill.md to put a slopcard on my site, ';
+  return HEAD(base, `${NAME}: proof of slop`, 'A badge that shows how much work went into a site made with AI: the prompts, hours and days, counted from your agents\' own logs.', '/') + `<style>${BASE_CSS}${SITE_CSS}</style>
 </head>
 <body>
 <main>
-  <nav class="top"><a class="mark" href="${base}/">${markSvg(20)}slopcard</a><a href="${base}/skill.md">skill.md</a></nav>
+  ${NAV(base, 'home')}
 
   <div class="hero">
     <div>
@@ -262,8 +274,8 @@ footer.foot{display:flex;justify-content:flex-end;padding:12px 24px 32px}
       <p class="lede">A badge that shows how much work went into a site made with AI: the prompts, hours and days, counted from your agents' own logs.</p>
       <a class="button" href="#how">Get your slopcard</a>
     </div>
-    <div class="hold" data-hold role="img" aria-label="Taylor, from taylor.fyi, holds up Slopcard's own card, dripping slime">
-      <div class="held" inert><div class="held-in">${card(self || hero, base, { art: `<div class="art pig">${markSvg(150)}</div>` })}${SLIME}</div></div>
+    <div class="hold" data-hold role="img" aria-label="Taylor, from taylor.fyi, holds up a slopcard: ${plural((self || hero).prompts, 'prompt', 'prompts')}, dripping slime">
+      <div class="held" inert><div class="held-in"><div class="mini"><div class="pig">${markSvg(72)}</div><p class="n">${num((self || hero).prompts)}</p><p class="l">${(self || hero).prompts === 1 ? 'prompt' : 'prompts'}</p></div>${SLIME}</div></div>
       <canvas></canvas>
     </div>
   </div>
@@ -297,7 +309,7 @@ footer.foot{display:flex;justify-content:flex-end;padding:12px 24px 32px}
       </li>
       <li>
         <h3>Put the badge on your site</h3>
-        <p>It adds the badge to your footer and, if you say yes, a note so your agents update it every time they deploy. Once the badge is live, your site joins the directory below.</p>
+        <p>It adds the badge to your footer and, if you say yes, a note so your agents update it every time they deploy. Once the badge is live, your site joins <a href="${base}/directory">the directory</a>.</p>
       </li>
     </ol>
   </section>
@@ -327,10 +339,6 @@ footer.foot{display:flex;justify-content:flex-end;padding:12px 24px 32px}
     </ol>
   </section>
 
-  <hr>
-
-  <h2>The directory</h2>
-  ${wallHTML}
 
   <hr>
 
@@ -380,6 +388,22 @@ for (const b of document.querySelectorAll('.copy')) {
 const site = document.getElementById('site');
 site.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); site.blur(); } });
 </script>
+</body>
+</html>`;
+}
+
+function directory(base, wall) {
+  return HEAD(base, `${NAME}: the directory`, 'Sites made with AI that show their slopcard: the prompts, hours and days behind each one.', '/directory') + `<style>${BASE_CSS}${SITE_CSS}</style>
+</head>
+<body>
+<main>
+  ${NAV(base, 'directory')}
+  <div class="intro">
+    <h1>Directory</h1>
+    <p class="lede">Sites made with AI that show their slopcard. A site joins once its badge is live on it.</p>
+  </div>
+  ${wallList(base, wall)}
+</main>
 </body>
 </html>`;
 }
@@ -458,8 +482,7 @@ setTimeout(() => grow(null), 1500); // opened on its own: just show it
   return HEAD(base, title, desc, `/r/${r.slug}`, noindex, r.image ? `${base}/art/${esc(r.slug)}` : `${base}/og.png`) + `<style>${BASE_CSS}
 html,body{background:var(--ground)}
 main{min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:24px 16px 64px}
-.top{width:min(360px,100%);height:48px;display:flex;align-items:center;margin-bottom:24px}
-.top a{display:inline-flex;align-items:center;gap:6px;font-weight:700;text-decoration:none}
+.top{width:min(360px,100%);height:48px;display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
 .under{width:min(360px,100%);margin-top:20px;text-align:center;font-size:14px;color:var(--quiet)}
 .under p{margin:0 0 6px}
 .under a{font-weight:500;color:var(--ink)}
@@ -467,7 +490,7 @@ main{min-height:100dvh;display:flex;flex-direction:column;align-items:center;pad
 </head>
 <body>
 <main>
-  <nav class="top"><a href="${base}/">${markSvg(20)}slopcard</a></nav>
+  ${NAV(base)}
   ${card(r, base)}
   <div class="under">
     ${r.listed === 0 ? `<p>${esc(host(r.url))} doesn't show this badge yet.</p>` : ''}
@@ -480,8 +503,8 @@ main{min-height:100dvh;display:flex;flex-direction:column;align-items:center;pad
 
 function notFound(base) {
   return HEAD(base, 'No slopcard here', 'This slopcard does not exist.', '/') + `<style>${BASE_CSS}
-main{max-width:760px;margin:0 auto;padding:96px 24px}h1{font-size:28px;margin:0 0 8px}p{color:var(--quiet);margin:0}</style></head>
-<body><main><h1>No slopcard here</h1><p>Check the link, or <a href="${base}/">get a slopcard for your site</a>.</p></main></body></html>`;
+main{max-width:760px;margin:0 auto;padding:32px 24px 96px}h1{font-size:28px;margin:48px 0 8px}p{color:var(--quiet);margin:0}</style></head>
+<body><main>${NAV(base)}<h1>No slopcard here</h1><p>Check the link, or <a href="${base}/">get a slopcard for your site</a>.</p></main></body></html>`;
 }
 
 // ---------- the badge ----------
@@ -702,13 +725,16 @@ export default {
       if (req.method !== 'GET' && req.method !== 'HEAD') return json({ error: 'GET only.' }, 405);
       if (p === '/') {
         const D = await db(env);
-        const { results } = await D.prepare('SELECT slug, name, url, prompts, days, image FROM cards WHERE listed = 1 GROUP BY url HAVING updated = MAX(updated) ORDER BY updated DESC LIMIT 100').all();
         const real = await D.prepare('SELECT * FROM cards WHERE url = ? AND listed = 1 ORDER BY updated DESC LIMIT 1').bind(EXAMPLE.url).first();
         const hero = real ? { ...real, by_day: JSON.parse(real.by_day), tools: JSON.parse(real.tools) } : EXAMPLE;
         // (Slopcard's own slopcard, in the footer like everyone else's, once it has one)
         const own = await D.prepare('SELECT * FROM cards WHERE url = ? ORDER BY updated DESC LIMIT 1').bind(base).first();
         const self = own ? { ...own, by_day: JSON.parse(own.by_day), tools: JSON.parse(own.tools) } : null;
-        return html(landing(base, (results || []).filter((r) => r.url !== EXAMPLE.url), hero, self), 200, { 'cache-control': PAGE_CACHE });
+        return html(landing(base, hero, self), 200, { 'cache-control': PAGE_CACHE });
+      }
+      if (p === '/directory') {
+        const { results } = await (await db(env)).prepare('SELECT slug, name, url, prompts, days, image FROM cards WHERE listed = 1 GROUP BY url HAVING updated = MAX(updated) ORDER BY updated DESC LIMIT 100').all();
+        return html(directory(base, (results || []).filter((r) => r.url !== EXAMPLE.url)), 200, { 'cache-control': PAGE_CACHE });
       }
       let m = p.match(/^\/r\/([a-z0-9-]{1,64})$/);
       if (m) {

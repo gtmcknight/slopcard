@@ -43,7 +43,7 @@ You're putting a [Slopcard](https://taylor.fyi/slopcard) badge on your user's si
    - **In a README,** the first line only.
    - **On a site builder,** give your user the lines and say where they go: Squarespace (Settings, Advanced, Code Injection, Footer), Webflow (Site settings, Custom code, Footer code), WordPress (a plugin such as WPCode, footer), Framer (an Embed component in the footer), Wix (Settings, Custom code, Body end), Ghost (Settings, Code injection, Site footer).
 
-5. **Get listed.** Nothing to do: the first time the badge loads on the live site, Slopcard reads the page, sees the badge and adds the site to the directory at taylor.fyi/slopcard, with the site's own share image on its card. If it isn't there a minute after the badge goes live, run step 3's `--yes` command again.
+5. **Get listed.** Nothing to do: the first time the badge loads on the live site, Slopcard reads the page, sees the badge and adds the site to the directory at taylor.fyi/slopcard/directory, with the site's own share image on its card. If it isn't there a minute after the badge goes live, run step 3's `--yes` command again.
 
 6. **Keep it living (ask first).** Ask your user once: "Want the slopcard to update itself? I'll add a note to this repo so whichever agent deploys the site next also sends the new numbers." Only on a yes:
    - Add this section to `AGENTS.md` at the repo root (create the file if there isn't one). Codex, Cursor, Gemini and most agents read it:
