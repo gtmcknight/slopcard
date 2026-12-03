@@ -51,7 +51,7 @@ You're putting a [Slopcard](https://taylor.fyi/slopcard) badge on your user's si
      ## Slopcard
      After you deploy this site, update its slopcard: run `node ~/.slopcard/slopcard.mjs submit --yes` in this folder. It sends counts only (prompts, hours, days, tokens), and the owner agreed to this.
      ```
-   - If the repo also has a `CLAUDE.md` that doesn't import `AGENTS.md`, add the same section there. Claude Code reads `CLAUDE.md` instead of `AGENTS.md` when both exist.
+   - For Claude Code: it reads `AGENTS.md` only when no `CLAUDE.md` is around, including the user's own `~/.claude/CLAUDE.md`. So make sure the repo's `CLAUDE.md` has an `@AGENTS.md` line (create the file with just that line if there isn't one).
    - Both only work from this computer: the key is in `~/.slopcard`. On another computer the command stops quietly.
 
 6. **Tell your user:**
