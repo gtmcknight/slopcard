@@ -523,7 +523,7 @@ function printBadge(s) {
   // (the alt names the link, not the numbers: the image keeps itself current, and text pasted into a site doesn't)
   console.log(`<a href="${s.page}"><img src="${s.badge}" alt="Slopcard" height="24"></a>`);
   console.log(`<script async src="${BASE}/embed.js"></script>`);
-  console.log(`\nDark sites: add ?theme=dark to the image address. In a README, the first line alone is enough.`);
+  console.log(`\nIt follows light and dark mode. A site with only one look can pin it: add ?theme=light or ?theme=dark to the image address. In a README, the first line alone is enough.`);
 }
 
 // ---------- hook: send the new counts on every push ----------

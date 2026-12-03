@@ -3,7 +3,7 @@
 //   GET  /                 the landing page and the wall of sites with slopcards
 //   GET  /r/<slug>         one site's slopcard (?embed: inside the modal)
 //   GET  /art/<slug>       the card's picture: the site's own share image
-//   GET  /badge/<slug>.svg the badge (?theme=dark)
+//   GET  /badge/<slug>.svg the badge: follows light and dark mode (?theme=light or ?theme=dark pins it)
 //   GET  /api/r/<slug>     one slopcard as JSON
 //   POST /api/submit       slopcard.mjs sends a site's counts here
 //   GET  /admin            the review queue (password: the ADMIN_PASSWORD secret); POST /admin/review acts on it
@@ -169,7 +169,8 @@ const CARD_CSS = `
 
 
 // ---------- pages ----------
-const badgeLink = (base, r, dark = false) => `<a class="badge" href="${base}/r/${esc(r.slug)}"><img src="${base}/badge/${esc(r.slug)}.svg${dark ? '?theme=dark' : ''}" alt="Slopcard: ${plural(r.prompts, 'prompt', 'prompts')}, ${plural(r.days, 'day', 'days')}" height="24"></a>`;
+// (Slopcard's own pages are light only, so their badges are pinned light)
+const badgeLink = (base, r, theme = 'light') => `<a class="badge" href="${base}/r/${esc(r.slug)}"><img src="${base}/badge/${esc(r.slug)}.svg?theme=${theme}" alt="Slopcard: ${plural(r.prompts, 'prompt', 'prompts')}, ${plural(r.days, 'day', 'days')}" height="24"></a>`;
 // The agents' marks, from Lobe Icons (MIT, (c) 2023 LobeHub, github.com/lobehub/lobe-icons)
 const CLAUDE_CODE = '<svg height="20" aria-hidden="true" viewBox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z" fill="#D97757" fill-rule="evenodd"></path></svg>';
 const CODEX = '<svg height="20" aria-hidden="true" viewBox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg"><path d="M19.503 0H4.496A4.496 4.496 0 000 4.496v15.007A4.496 4.496 0 004.496 24h15.007A4.496 4.496 0 0024 19.503V4.496A4.496 4.496 0 0019.503 0z" fill="#fff"></path><path d="M9.064 3.344a4.578 4.578 0 012.285-.312c1 .115 1.891.54 2.673 1.275.01.01.024.017.037.021a.09.09 0 00.043 0 4.55 4.55 0 013.046.275l.047.022.116.057a4.581 4.581 0 012.188 2.399c.209.51.313 1.041.315 1.595a4.24 4.24 0 01-.134 1.223.123.123 0 00.03.115c.594.607.988 1.33 1.183 2.17.289 1.425-.007 2.71-.887 3.854l-.136.166a4.548 4.548 0 01-2.201 1.388.123.123 0 00-.081.076c-.191.551-.383 1.023-.74 1.494-.9 1.187-2.222 1.846-3.711 1.838-1.187-.006-2.239-.44-3.157-1.302a.107.107 0 00-.105-.024c-.388.125-.78.143-1.204.138a4.441 4.441 0 01-1.945-.466 4.544 4.544 0 01-1.61-1.335c-.152-.202-.303-.392-.414-.617a5.81 5.81 0 01-.37-.961 4.582 4.582 0 01-.014-2.298.124.124 0 00.006-.056.085.085 0 00-.027-.048 4.467 4.467 0 01-1.034-1.651 3.896 3.896 0 01-.251-1.192 5.189 5.189 0 01.141-1.6c.337-1.112.982-1.985 1.933-2.618.212-.141.413-.251.601-.33.215-.089.43-.164.646-.227a.098.098 0 00.065-.066 4.51 4.51 0 01.829-1.615 4.535 4.535 0 011.837-1.388zm3.482 10.565a.637.637 0 000 1.272h3.636a.637.637 0 100-1.272h-3.636zM8.462 9.23a.637.637 0 00-1.106.631l1.272 2.224-1.266 2.136a.636.636 0 101.095.649l1.454-2.455a.636.636 0 00.005-.64L8.462 9.23z" fill="url(#codex-fill)"></path><defs><linearGradient gradientUnits="userSpaceOnUse" id="codex-fill" x1="12" x2="12" y1="3" y2="21"><stop stop-color="#B1A7FF"></stop><stop offset=".5" stop-color="#7A9DFF"></stop><stop offset="1" stop-color="#3941FF"></stop></linearGradient></defs></svg>';
@@ -624,19 +625,25 @@ const W = {
 };
 const width = (str, t) => [...str].reduce((a, ch) => a + (W[t][ch] || 7.5), 0);
 
-// One badge: a cream pill, and its dark twin for dark sites (?theme=dark).
-const PILL = { light: { bg: '#f3f1ec', fg: '#1c1c1c' }, dark: { bg: '#24262b', fg: '#f3f1ec' } };
+// One badge: a white rounded rectangle with a hairline border, and its dark twin. It follows the visitor's light or dark
+// mode by itself (a media query inside the SVG); ?theme=light or ?theme=dark pins it, for a site that only has one.
+// Its own fill, never see-through: a dark-mode visitor on a light-only site still gets a badge that reads.
+const LOOK = {
+  light: { bg: '#ffffff', ln: '#e3e2dd', fg: '#1c1c1c', q: '#6b6b6b' },
+  dark: { bg: '#1b1d21', ln: '#34363c', fg: '#f3f1ec', q: '#a3a3a3' },
+};
+const paint = (c) => `.bg{fill:${c.bg};stroke:${c.ln}}.n{fill:${c.fg}}.w{fill:${c.q}}`;
 
-function badge(r, dark) {
-  const c = PILL[dark ? 'dark' : 'light'];
+function badge(r, theme) {
   const n = num(r.prompts), word = ` ${r.prompts === 1 ? 'prompt' : 'prompts'}`;
-  const nw = Math.round(width(n, 'b') * 10) / 10, ww = Math.round(width(word, 'm') * 10) / 10;
+  const nw = Math.round(width(n, 'b') * 10) / 10, ww = Math.round(width(word, 'm') * 11 / 13 * 10) / 10;
   const alt = `Slopcard: ${plural(r.prompts, 'prompt', 'prompts')}, ${plural(r.days, 'day', 'days')}`;
-  const font = 'font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="13"';
-  const w = Math.ceil(33 + nw + ww + 12);
+  const font = 'font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif"';
+  const w = Math.ceil(29 + nw + ww + 9);
+  const style = LOOK[theme] ? paint(LOOK[theme]) : `${paint(LOOK.light)}@media (prefers-color-scheme:dark){${paint(LOOK.dark)}}`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="24" viewBox="0 0 ${w} 24" role="img" aria-label="${esc(alt)}">
-<title>${esc(alt)}</title>
-<rect width="${w}" height="24" rx="12" fill="${c.bg}"/><svg x="9" y="${((24 - (18 * PIG_H) / PIG_W) / 2).toFixed(1)}" width="18" height="${((18 * PIG_H) / PIG_W).toFixed(1)}" viewBox="${PIG_VB}">${pigInner(true)}</svg><text x="33" y="16.5" fill="${c.fg}" ${font} font-weight="700" textLength="${nw}" lengthAdjust="spacing">${n}</text><text x="${33 + nw}" y="16.5" fill="${c.fg}" ${font} font-weight="500" textLength="${ww}" lengthAdjust="spacing" xml:space="preserve">${word}</text>
+<title>${esc(alt)}</title><style>${style}</style>
+<rect class="bg" x=".5" y=".5" width="${w - 1}" height="23" rx="6"/><svg x="8" y="${((24 - (16 * PIG_H) / PIG_W) / 2).toFixed(1)}" width="16" height="${((16 * PIG_H) / PIG_W).toFixed(1)}" viewBox="${PIG_VB}">${pigInner(true)}</svg><text class="n" x="29" y="16.5" ${font} font-size="13" font-weight="700" textLength="${nw}" lengthAdjust="spacing">${n}</text><text class="w" x="${29 + nw}" y="16.5" ${font} font-size="11" font-weight="500" textLength="${ww}" lengthAdjust="spacing" xml:space="preserve">${word}</text>
 </svg>`;
 }
 
@@ -948,7 +955,7 @@ export default {
         if (r.slug !== 'example' && r.listed !== 1) ctx.waitUntil(badgeSeen(env, r, req).catch((e) => console.error(e)));
         // (a review that failed earlier tries again, at most every 10 minutes)
         else if (r.slug !== 'example' && (r.review == null || r.review === 'checking')) ctx.waitUntil(review(env, r.slug).catch((e) => console.error(e)));
-        return new Response(badge(r, url.searchParams.get('theme') === 'dark'), {
+        return new Response(badge(r, url.searchParams.get('theme')), {
           headers: { 'content-type': 'image/svg+xml; charset=utf-8', 'cache-control': 'public, max-age=600', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'", 'x-content-type-options': 'nosniff' },
         });
       }

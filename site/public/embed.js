@@ -67,7 +67,9 @@ ${B}:focus-visible{outline:2px solid currentColor;outline-offset:2px}`;
     if (!dialog) build();
     last = a;
     lastImg = a.querySelector('img');
-    const dark = lastImg && /[?&]theme=dark/.test(lastImg.src) ? '&theme=dark' : '';
+    // the card opens in the badge's own colours: pinned by ?theme, or else the visitor's light or dark mode
+    const pin = lastImg && (lastImg.src.match(/[?&]theme=(light|dark)/) || [])[1];
+    const dark = (pin ? pin === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) ? '&theme=dark' : '';
     const ready = wait('ready', 3000);
     frame.src = a.href.split('#')[0] + (a.href.includes('?') ? '&' : '?') + 'embed' + dark;
     scroll = document.documentElement.style.overflow;

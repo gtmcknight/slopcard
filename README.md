@@ -29,7 +29,7 @@ It counts, shows the exact message, asks before sending, then prints the badge:
 <script async src="https://taylor.fyi/slopcard/embed.js"></script>
 ```
 
-The first line works anywhere, READMEs included. The second opens the card in place. For a dark site, add `?theme=dark` to the image address.
+The first line works anywhere, READMEs included. The second opens the card in place. The badge follows the visitor's light or dark mode; a site with only one look can pin it with `?theme=light` or `?theme=dark` on the image address.
 
 To keep the numbers current, `npx slopcard hook` adds one line to the repo's pre-push hook that sends the new counts on every push.
 
