@@ -27,13 +27,15 @@ Node 18 or newer. With Bun, `bunx slopcard`; with Deno, `deno run -A npm:slopcar
 It prints the badge:
 
 ```html
-<a href="https://taylor.fyi/slopcard/r/yoursite-com"><img src="https://taylor.fyi/slopcard/badge/yoursite-com.svg" alt="Slopcard: 169 prompts, 7 days" height="24"></a>
+<a href="https://taylor.fyi/slopcard/r/yoursite-com"><img src="https://taylor.fyi/slopcard/badge/yoursite-com.svg" alt="Slopcard" height="24"></a>
 <script async src="https://taylor.fyi/slopcard/embed.js"></script>
 ```
 
 The first line works anywhere, READMEs included. The second makes the badge open the card in place. For a dark site, add `?theme=dark` to the image address.
 
-Your site joins the directory the first time its badge loads on the live site.
+Your site joins the directory once its badge is live on the site and it's been reviewed.
+
+To keep the numbers current, `npx slopcard hook` adds a line to your repo's pre-push hook that sends them on every push. `npx slopcard hook --off` removes it.
 
 ## What it counts
 
@@ -49,7 +51,7 @@ Claude Code deletes old logs, so every run saves its counts in `~/.slopcard` fir
 
 Counts per day, the site's address and its name. Never your prompts, code or file names. The counter prints the exact message before sending.
 
-The numbers are self-reported: anyone could change them before sending. A site is listed only once its badge is live on it.
+The numbers are self-reported: anyone could change them before sending. A site is listed only once its badge is live on it, and Claude has checked it's not spam or adult content.
 
 ## What's here
 

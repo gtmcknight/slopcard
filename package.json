@@ -1,6 +1,6 @@
 {
   "name": "slopcard",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Proof of slop. A badge for sites built with AI agents: the prompts, agent hours and days behind the site, counted from Claude Code and Codex logs.",
   "keywords": ["claude-code", "codex", "ai", "badge", "vibe-coding"],
   "homepage": "https://taylor.fyi/slopcard",

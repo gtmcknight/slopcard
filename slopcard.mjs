@@ -4,6 +4,7 @@
 //   npx slopcard              count this repo's agent work
 //   npx slopcard submit       count, show what will be sent, send it, print the badge
 //   npx slopcard badge        print the badge snippet again
+//   npx slopcard hook         send the new counts on every git push (--off to stop)
 //
 // The first send writes slopcard.json in the repo: the site's address and card, no counts. Commit it. Later sends (the
 // git hook's) read it and leave it as it is.
@@ -166,11 +167,21 @@ const t = (s) => Date.parse(s) / 1000;
 const tokensOut = (u) => (u && u.output_tokens) || 0;
 
 // ---------- Claude Code ----------
+// A prompt someone typed, judged by its text alone (for logs older than Claude Code's own mark): not a summary of an
+// earlier conversation, a command's output (<local-command-stdout>, <bash-input>, <task-notification>...), or an
+// interruption. A skill someone ran (<command-message>) and text they pasted (<pasted_content>) are typed.
+function typedText(d, c) {
+  if (d.isCompactSummary || d.isVisibleInTranscriptOnly) return false;
+  const text = (typeof c === 'string' ? c : Array.isArray(c) ? c.filter((x) => x && x.type === 'text').map((x) => x.text).join('\n') : '').trimStart();
+  if (text.startsWith('<')) return /^<(command-message|pasted_content)\b/.test(text);
+  return !!text && !text.startsWith('[Request interrupted') && !text.startsWith('Caveat:');
+}
+
 // One turn = a prompt and everything the agent did until the next prompt.
 // A turn counts for the repo if it ran inside it, or its tool calls touched this folder more than any other.
 async function claudeSession(file, m) {
   const turns = [];
-  let cur = null, cwd = null;
+  let cur = null, cwd = null, marked = false, entry;
   const seen = new Set();
   const flush = () => { if (cur && (cur.hit || (!cur.elsewhere && m.mostly(cur.hits)))) turns.push(cur); };
   for await (const line of lines(file)) {
@@ -181,6 +192,7 @@ async function claudeSession(file, m) {
     // as a prompt of its own. Only ones the person typed (the same queue carries task and subagent notices).
     if (d.type === 'attachment') {
       const a = d.attachment;
+      if (a && a.origin) marked = true;
       if (cur && d.timestamp && a && a.type === 'queued_command' && a.origin && a.origin.kind === 'human') {
         const id = a.source_uuid || a.delivery_id || d.uuid;
         if (!seen.has(id)) { seen.add(id); cur.typed.push(t(d.timestamp)); }
@@ -195,8 +207,10 @@ async function claudeSession(file, m) {
       const isResult = Array.isArray(c) && c.some((x) => x && x.type === 'tool_result');
       if (!isResult && !d.isMeta) {
         flush();
+        if (d.origin) marked = true;
+        entry = d.entrypoint ?? entry;
         const now = t(d.timestamp);
-        cur = { start: now, human: !!(d.origin && d.origin.kind === 'human'), typed: [], out: 0, segs: [[now, now]], hit: m.inside(cwd), elsewhere: m.elsewhere(cwd), hits: new Map() };
+        cur = { start: now, human: !!(d.origin && d.origin.kind === 'human'), plain: typedText(d, c), typed: [], out: 0, segs: [[now, now]], hit: m.inside(cwd), elsewhere: m.elsewhere(cwd), hits: new Map() };
         continue;
       }
     }
@@ -218,13 +232,17 @@ async function claudeSession(file, m) {
   }
   flush();
   if (!turns.length) return null;
+  // Claude Code marks each prompt a person typed (origin). A log with no mark anywhere comes from a version older than
+  // the mark: judge its prompts by their text. Not scripted runs (`claude -p`), which have no mark either.
+  const legacy = !marked && (entry === undefined || entry === 'cli');
+  const human = (x) => x.human || (legacy && x.plain);
   return {
     tool: 'claude',
     turns: turns.length,
-    prompts: turns.reduce((a, x) => a + (x.human ? 1 : 0) + x.typed.length, 0),
+    prompts: turns.reduce((a, x) => a + (human(x) ? 1 : 0) + x.typed.length, 0),
     out: turns.reduce((a, x) => a + x.out, 0),
     // prompts by the day they were typed (a turn's own prompt at its start), and work segments for hours
-    starts: [...turns.filter((x) => x.human).map((x) => x.start), ...turns.flatMap((x) => x.typed)].map(Math.round),
+    starts: [...turns.filter(human).map((x) => x.start), ...turns.flatMap((x) => x.typed)].map(Math.round),
     segs: turns.flatMap((x) => x.segs.filter(([a, b]) => b > a).map(([a, b]) => [Math.round(a), Math.round(b)])),
   };
 }
@@ -452,11 +470,7 @@ async function ask(q) {
 }
 
 async function submit(root) {
-  const r = await measure(root);
-  if (!r.days) {
-    console.error(`\nNo agent work found for ${path.basename(root)}, so there's nothing to send. Run this in the folder the site was built in.`);
-    process.exit(1);
-  }
+  // (who and where first, before reading any logs: a teammate's push through a shared hook stops here, at once)
   const saved = SETTINGS.site;
   const url = normalizeUrl(arg('url') || saved?.url);
   if (!url) { console.error('\nAdd the site\'s address: npx slopcard submit --url https://yoursite.com'); process.exit(1); }
@@ -465,6 +479,11 @@ async function submit(root) {
   if (saved?.slug && saved.url === url && !keys[url]) {
     // made on another computer: its key lives there, so don't start a second slopcard for the same site
     console.error(`\n${url} already has a slopcard, made on another computer. Send updates from that one.`);
+    process.exit(1);
+  }
+  const r = await measure(root);
+  if (!r.days) {
+    console.error(`\nNo agent work found for ${path.basename(root)}, so there's nothing to send. Run this in the folder the site was built in.`);
     process.exit(1);
   }
   const payload = {
@@ -489,25 +508,82 @@ async function submit(root) {
   const site = { url, name, slug: body.slug, page: body.page, badge: body.badge };
   saveSettings(FILE, { site, also: ALSO });
   console.log(`\nSent. Slopcard: ${body.page}`);
-  console.log(body.listed ? `Listed at ${BASE}/directory.` : `It joins the directory at ${BASE}/directory by itself the first time the badge loads on ${url}.`);
-  printBadge(site, r);
+  console.log(body.listed ? `Listed at ${BASE}/directory.` : `It joins the directory at ${BASE}/directory once the badge is live on ${url} and the site has been reviewed.`);
+  printBadge(site);
 }
 
-// the badge again, any time: the numbers for its alt text come from the card itself
-async function badge() {
+function sentFirst() {
   const s = SETTINGS.site;
   if (!s || !s.slug) { console.error('Send it first: npx slopcard submit --url https://yoursite.com'); process.exit(1); }
-  let r = null;
-  try { const res = await fetch(`${BASE}/api/r/${encodeURIComponent(s.slug)}`); if (res.ok) r = await res.json(); } catch { /* offline: plain alt text */ }
-  printBadge(s, r);
+  return s;
 }
 
-function printBadge(s, r) {
-  const alt = r && r.days ? `Slopcard: ${r.prompts} prompt${r.prompts === 1 ? '' : 's'}, ${r.days} day${r.days === 1 ? '' : 's'}` : 'Slopcard';
+function printBadge(s) {
   console.log('\nPut this where the site has room, usually the footer. The badge opens the slopcard in a modal:\n');
-  console.log(`<a href="${s.page}"><img src="${s.badge}" alt="${alt}" height="24"></a>`);
+  // (the alt names the link, not the numbers: the image keeps itself current, and text pasted into a site doesn't)
+  console.log(`<a href="${s.page}"><img src="${s.badge}" alt="Slopcard" height="24"></a>`);
   console.log(`<script async src="${BASE}/embed.js"></script>`);
   console.log(`\nDark sites: add ?theme=dark to the image address. In a README, the first line alone is enough.`);
+}
+
+// ---------- hook: send the new counts on every push ----------
+// One line in the repo's pre-push hook, marked with HOOK_TAG so running this again (or --off) finds it, including the
+// line the 1.1 skill had agents write by hand. It runs detached and quiet, so it never slows or fails a push.
+const HOOK_TAG = '# slopcard:';
+
+function hookFile(top) {
+  let dir;
+  // (honours core.hooksPath and worktrees)
+  try { dir = execFileSync('git', ['-C', top, 'rev-parse', '--git-path', 'hooks'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); }
+  catch { return null; }
+  dir = path.resolve(top, dir);
+  // Husky 9 points core.hooksPath at .husky/_, which it rewrites on install; the hooks people keep are one folder up
+  if (path.basename(dir) === '_' && path.basename(path.dirname(dir)) === '.husky') dir = path.dirname(dir);
+  return path.join(dir, 'pre-push');
+}
+
+function hook(root) {
+  const off = process.argv.includes('--off');
+  let top;
+  try { top = execFileSync('git', ['-C', root, 'rev-parse', '--show-toplevel'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); }
+  catch { console.error(`${path.basename(root)} isn't a git repo, so there's no push to hook into.`); process.exit(1); }
+  const file = hookFile(top);
+  let text = '';
+  try { text = fs.readFileSync(file, 'utf8'); } catch { /* no hook yet */ }
+  const kept = text.split('\n').filter((l) => !l.includes(HOOK_TAG));
+  while (kept.length && !kept[kept.length - 1].trim()) kept.pop();
+  const where = path.relative(top, file);
+
+  if (off) {
+    if (!text.includes(HOOK_TAG)) { console.log(`No slopcard line in ${where}. Nothing to stop.`); return; }
+    if (kept.every((l) => !l.trim() || l.startsWith('#!'))) fs.rmSync(file);
+    else fs.writeFileSync(file, kept.join('\n') + '\n');
+    console.log(`Stopped: removed the slopcard line from ${where}.`);
+    return;
+  }
+
+  const s = sentFirst();
+  if (!readJSON(path.join(STORE, 'keys.json'), {})[s.url]) {
+    console.error(`${s.url}'s slopcard was made on another computer, so this one can't update it. Run this there.`);
+    process.exit(1);
+  }
+  // the runtime running this now, and the fixed copy every run leaves in ~/.slopcard
+  const rt = process.versions.bun ? 'bun' : process.versions.deno ? 'deno run -A' : 'node';
+  const copy = process.env.SLOPCARD_DIR ? JSON.stringify(path.join(STORE, 'slopcard.mjs')) : '"$HOME/.slopcard/slopcard.mjs"';
+  const sub = path.relative(top, root);
+  const line = `(${sub ? `cd ${JSON.stringify(sub)} && ` : ''}${rt} ${copy} submit --yes >/dev/null 2>&1 &) ${HOOK_TAG} send the new counts, counts only (the owner agreed)`;
+  // before a closing `exit`, or the line never runs
+  const lines = kept.length ? kept : ['#!/bin/sh'];
+  const exitAt = /^\s*exit\b/.test(lines[lines.length - 1]) ? lines.length - 1 : lines.length;
+  lines.splice(exitAt, 0, line);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, lines.join('\n') + '\n');
+  fs.chmodSync(file, fs.statSync(file).mode | 0o111);
+  console.log(`Every git push now sends the new counts to ${s.page} in the background (${where}).`);
+  console.log('To stop: npx slopcard hook --off');
+  // a hook manager that writes this file itself would drop the line on its next install
+  const manager = /lefthook|pre-commit\.com|File generated by pre-commit|simple-git-hooks/i.exec(text);
+  if (manager) console.log(`\nThis hook file is managed by ${manager[0].replace(/File generated by /i, '')}, which may rewrite it. Add this line to its pre-push config too:\n${line}`);
 }
 
 // ---------- main ----------
@@ -525,5 +601,6 @@ const ALSO = (arg('also') ?? SETTINGS.also.join(',')).split(',').map((x) => x.tr
 if (arg('also') !== undefined) saveSettings(FILE, { site: SETTINGS.site, also: ALSO });
 if (cmd === 'measure') await measure(root);
 else if (cmd === 'submit') await submit(root);
-else if (cmd === 'badge') await badge();
-else { console.error(`Unknown command: ${cmd}. Try: measure, submit, badge`); process.exit(1); }
+else if (cmd === 'badge') printBadge(sentFirst());
+else if (cmd === 'hook') hook(root);
+else { console.error(`Unknown command: ${cmd}. Try: measure, submit, badge, hook`); process.exit(1); }
