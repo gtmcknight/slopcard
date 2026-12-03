@@ -1,9 +1,12 @@
 #!/usr/bin/env node
 // Slopcard: count the work behind a site from your coding agents' own logs. Proof of slop.
 //
-//   npx slopcard              measure this repo, write slopcard.json
-//   npx slopcard submit       measure, show what will be sent, send it, print the badge
+//   npx slopcard              count this repo's agent work
+//   npx slopcard submit       count, show what will be sent, send it, print the badge
 //   npx slopcard badge        print the badge snippet again
+//
+// The first send writes slopcard.json in the repo: the site's address and card, no counts. Commit it. Later sends (the
+// git hook's) read it and leave it as it is.
 //
 // Reads Claude Code logs (~/.claude/projects) and Codex logs (~/.codex/sessions) on this machine.
 // Keeps counts only. No prompt text, file names or code ever leave this machine.
@@ -389,19 +392,34 @@ function summarize(bank, root) {
 
 const fmt = (n) => n >= 1e9 ? (n / 1e9).toFixed(1) + 'B' : n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'K' : String(n);
 
+// ---------- slopcard.json: the site's settings ----------
+// The address, name and card, and any --also folders, kept in the site's folder so later sends (the git hook's) need no
+// flags. No counts: those live on the card and in ~/.slopcard. So the file changes only when a setting does, and a send
+// leaves the repo exactly as it was.
+const SITE_KEYS = ['url', 'name', 'slug', 'page', 'badge'];
+
+function readSettings(file) {
+  const f = readJSON(file, null) || {};
+  // (1.0 wrote the counts here too, with the settings under "site")
+  const s = f.site || (f.slug ? f : null);
+  return { site: s && Object.fromEntries(SITE_KEYS.map((k) => [k, s[k]])), also: Array.isArray(f.also) ? f.also : [] };
+}
+
+function saveSettings(file, { site, also }) {
+  const now = readSettings(file);
+  // compared as values, not text, so a file someone's formatter re-indented stays as it is
+  if (JSON.stringify(now.site) === JSON.stringify(site) && JSON.stringify(now.also) === JSON.stringify(also)) return;
+  writeJSON(file, { slopcard: 2, ...site, ...(also.length ? { also } : {}) });
+}
+
 async function measure(root, opts = {}) {
   if (!opts.quiet) process.stderr.write(`${NAME}: reading your agent logs for ${path.basename(root)}...\n`);
   const bank = await scan(root, opts);
   const r = summarize(bank, root);
-  const file = arg('out') ? path.resolve(arg('out')) : path.join(root, 'slopcard.json');
-  const prev = readJSON(file, {});
-  if (prev.site) r.site = prev.site;
-  if (ALSO.length) r.also = ALSO;
-  writeJSON(file, r);
   if (!opts.quiet && !r.days) console.log(`No Claude Code or Codex work found for ${path.basename(root)} in this computer's logs.`);
   else if (!opts.quiet) {
     console.log(`${r.prompts} prompt${r.prompts === 1 ? '' : 's'} · ${r.hours} agent hours · ${r.days} day${r.days === 1 ? '' : 's'} · ${fmt(r.tokens_written)} tokens written`);
-    console.log(`${r.first ?? '-'} to ${r.last ?? '-'} · ${r.sessions} session${r.sessions === 1 ? '' : 's'} · saved ${path.relative(process.cwd(), file) || file}`);
+    console.log(`${r.first ?? '-'} to ${r.last ?? '-'} · ${r.sessions} session${r.sessions === 1 ? '' : 's'}`);
   }
   return r;
 }
@@ -439,12 +457,12 @@ async function submit(root) {
     console.error(`\nNo agent work found for ${path.basename(root)}, so there's nothing to send. Run this in the folder the site was built in.`);
     process.exit(1);
   }
-  const file = arg('out') ? path.resolve(arg('out')) : path.join(root, 'slopcard.json');
-  const url = normalizeUrl(arg('url') || r.site?.url);
+  const saved = SETTINGS.site;
+  const url = normalizeUrl(arg('url') || saved?.url);
   if (!url) { console.error('\nAdd the site\'s address: npx slopcard submit --url https://yoursite.com'); process.exit(1); }
-  const name = (arg('name') || r.site?.name || new URL(url).hostname.replace(/^www\./, '')).slice(0, 60);
+  const name = (arg('name') || (saved?.url === url && saved.name) || new URL(url).hostname.replace(/^www\./, '')).slice(0, 60);
   const keys = readJSON(path.join(STORE, 'keys.json'), {});
-  if (r.site?.slug && !keys[url]) {
+  if (saved?.slug && saved.url === url && !keys[url]) {
     // made on another computer: its key lives there, so don't start a second slopcard for the same site
     console.error(`\n${url} already has a slopcard, made on another computer. Send updates from that one.`);
     process.exit(1);
@@ -468,17 +486,24 @@ async function submit(root) {
   const body = await res.json().catch(() => ({}));
   if (!res.ok) { console.error(`\nNot sent: ${body.error || res.status}`); process.exit(1); }
   if (body.key) { keys[url] = body.key; writeJSON(path.join(STORE, 'keys.json'), keys, 0o600); }
-  r.site = { url, name, slug: body.slug, page: body.page, badge: body.badge };
-  writeJSON(file, r);
+  const site = { url, name, slug: body.slug, page: body.page, badge: body.badge };
+  saveSettings(FILE, { site, also: ALSO });
   console.log(`\nSent. Slopcard: ${body.page}`);
   console.log(body.listed ? `Listed at ${BASE}/directory.` : `It joins the directory at ${BASE}/directory by itself the first time the badge loads on ${url}.`);
-  printBadge(r);
+  printBadge(site, r);
 }
 
-function printBadge(r) {
-  const s = r.site;
-  if (!s || !s.slug) { console.error('Submit first: npx slopcard submit --url https://yoursite.com'); process.exit(1); }
-  const alt = `Slopcard: ${r.prompts} prompt${r.prompts === 1 ? '' : 's'}, ${r.days} day${r.days === 1 ? '' : 's'}`;
+// the badge again, any time: the numbers for its alt text come from the card itself
+async function badge() {
+  const s = SETTINGS.site;
+  if (!s || !s.slug) { console.error('Send it first: npx slopcard submit --url https://yoursite.com'); process.exit(1); }
+  let r = null;
+  try { const res = await fetch(`${BASE}/api/r/${encodeURIComponent(s.slug)}`); if (res.ok) r = await res.json(); } catch { /* offline: plain alt text */ }
+  printBadge(s, r);
+}
+
+function printBadge(s, r) {
+  const alt = r && r.days ? `Slopcard: ${r.prompts} prompt${r.prompts === 1 ? '' : 's'}, ${r.days} day${r.days === 1 ? '' : 's'}` : 'Slopcard';
   console.log('\nPut this where the site has room, usually the footer. The badge opens the slopcard in a modal:\n');
   console.log(`<a href="${s.page}"><img src="${s.badge}" alt="${alt}" height="24"></a>`);
   console.log(`<script async src="${BASE}/embed.js"></script>`);
@@ -493,10 +518,12 @@ try {
 } catch { /* read-only home, or run from a URL: the counts don't need the copy */ }
 const cmd = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : 'measure';
 const root = arg('repo') ? path.resolve(arg('repo')) : repoRoot();
-// --also is kept in slopcard.json, so a later plain `submit --yes` (the AGENTS.md note) counts the same folders
-const ALSO = (arg('also') ?? (readJSON(arg('out') ? path.resolve(arg('out')) : path.join(root, 'slopcard.json'), {}).also || []).join(','))
-  .split(',').map((x) => x.trim()).filter(Boolean);
+const FILE = arg('out') ? path.resolve(arg('out')) : path.join(root, 'slopcard.json');
+const SETTINGS = readSettings(FILE);
+// --also is kept in slopcard.json, so a later plain `submit --yes` (the git hook) counts the same folders
+const ALSO = (arg('also') ?? SETTINGS.also.join(',')).split(',').map((x) => x.trim()).filter(Boolean);
+if (arg('also') !== undefined) saveSettings(FILE, { site: SETTINGS.site, also: ALSO });
 if (cmd === 'measure') await measure(root);
 else if (cmd === 'submit') await submit(root);
-else if (cmd === 'badge') printBadge(readJSON(arg('out') ? path.resolve(arg('out')) : path.join(root, 'slopcard.json'), {}));
+else if (cmd === 'badge') await badge();
 else { console.error(`Unknown command: ${cmd}. Try: measure, submit, badge`); process.exit(1); }

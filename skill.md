@@ -13,7 +13,7 @@ You're putting a [Slopcard](https://taylor.fyi/slopcard) badge on your user's si
    ```
    npx -y slopcard
    ```
-   It reads the logs (a minute or two the first time), saves the counts and a copy of itself in `~/.slopcard`, writes `slopcard.json` in the folder and prints one line like `169 prompts · 28.8 agent hours · 7 days · 12.5M tokens written`. Tell your user that line.
+   It reads the logs (a minute or two the first time), saves the counts and a copy of itself in `~/.slopcard` and prints one line like `169 prompts · 28.8 agent hours · 7 days · 12.5M tokens written`. Tell your user that line.
    - **0 prompts:** the work happened in another folder, or the logs are gone. Claude Code deletes logs after 30 days unless `cleanupPeriodDays` says otherwise. Ask your user before going on.
    - **What counts:** every turn that ran inside the folder, plus turns from its parent folder that worked on it more than on any other folder.
    - **The site lives in several folders beside each other** (a copy, a second checkout, or the folder's old name): run it in the main one and name the others once, like `--also site-v2,site-old`. It's remembered in `slopcard.json`.
@@ -26,7 +26,7 @@ You're putting a [Slopcard](https://taylor.fyi/slopcard) badge on your user's si
    ```
    npx -y slopcard submit --url https://yoursite.com --yes
    ```
-   Add `--name "Site name"` to name it; otherwise it's the address. It prints the slopcard's address and the badge's HTML.
+   Add `--name "Site name"` to name it; otherwise it's the address. It prints the slopcard's address and the badge's HTML, and writes `slopcard.json` in the folder: the site's address and card, no counts, so later sends need no flags. Commit it with the badge.
 
 3. **Put the badge on the site.** The first line is the badge, a plain link that works anywhere (READMEs too). The second makes it open the card in place, on sites:
    ```html
@@ -65,4 +65,4 @@ You're putting a [Slopcard](https://taylor.fyi/slopcard) badge on your user's si
 - Don't send anything before your user has seen the message from step 2.
 - Don't add prompt text, file names or code to what's sent, and don't change the counts.
 - Don't change your user's agent settings or log settings, and don't add the hook or the AGENTS.md note without their yes.
-- Don't commit `~/.slopcard` or its key anywhere. `slopcard.json` in the site's folder is fine to commit.
+- Don't commit `~/.slopcard` or its key anywhere. Do commit `slopcard.json`: it changes only when the site's address or name does.
