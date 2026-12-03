@@ -19,9 +19,10 @@ It counts the work, shows you exactly what it will send, sends it when you say y
 Or by hand, in the site's folder:
 
 ```
-curl -fsSL https://taylor.fyi/slopcard/slopcard.mjs -o ~/slopcard.mjs
-node ~/slopcard.mjs submit --url https://yoursite.com
+npx slopcard submit --url https://yoursite.com
 ```
+
+Node 18 or newer. With Bun, `bunx slopcard`; with Deno, `deno run -A npm:slopcard`.
 
 It prints the badge:
 
@@ -52,7 +53,7 @@ The numbers are self-reported: anyone could change them before sending. A site i
 
 ## What's here
 
-- `slopcard.mjs`: the counter. One file, no dependencies. Runs on Node 18 or newer, Bun or Deno (`deno run -A`).
+- `slopcard.mjs`: the counter, published to npm as `slopcard`. One file, no dependencies. Runs on Node 18 or newer, Bun or Deno.
 - `skill.md`: the instructions any coding agent can follow.
 - `site/`: the Cloudflare Worker behind taylor.fyi/slopcard. It serves the pages, the badges, `embed.js` and the API, with the cards in D1.
 

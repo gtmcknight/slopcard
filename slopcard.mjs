@@ -1,19 +1,22 @@
 #!/usr/bin/env node
 // Slopcard: count the work behind a site from your coding agents' own logs. Proof of slop.
 //
-//   node slopcard.mjs              measure this repo, write slopcard.json
-//   node slopcard.mjs submit       measure, show what will be sent, send it, print the badge
-//   node slopcard.mjs badge        print the badge snippet again
+//   npx slopcard              measure this repo, write slopcard.json
+//   npx slopcard submit       measure, show what will be sent, send it, print the badge
+//   npx slopcard badge        print the badge snippet again
 //
 // Reads Claude Code logs (~/.claude/projects) and Codex logs (~/.codex/sessions) on this machine.
 // Keeps counts only. No prompt text, file names or code ever leave this machine.
 // Claude Code deletes old logs, so every run banks per-session counts in ~/.slopcard first.
+// Every run also leaves a copy of this file at ~/.slopcard/slopcard.mjs: the git hook and the AGENTS.md note run that
+// fixed copy, never whatever is newest on npm.
 
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import readline from 'node:readline';
 import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
 const NAME = 'Slopcard';
 const BASE = (process.env.SLOPCARD_BASE || 'https://taylor.fyi/slopcard').replace(/\/$/, '');
@@ -438,7 +441,7 @@ async function submit(root) {
   }
   const file = arg('out') ? path.resolve(arg('out')) : path.join(root, 'slopcard.json');
   const url = normalizeUrl(arg('url') || r.site?.url);
-  if (!url) { console.error('\nAdd the site\'s address: node slopcard.mjs submit --url https://yoursite.com'); process.exit(1); }
+  if (!url) { console.error('\nAdd the site\'s address: npx slopcard submit --url https://yoursite.com'); process.exit(1); }
   const name = (arg('name') || r.site?.name || new URL(url).hostname.replace(/^www\./, '')).slice(0, 60);
   const keys = readJSON(path.join(STORE, 'keys.json'), {});
   if (r.site?.slug && !keys[url]) {
@@ -474,7 +477,7 @@ async function submit(root) {
 
 function printBadge(r) {
   const s = r.site;
-  if (!s || !s.slug) { console.error('Submit first: node slopcard.mjs submit --url https://yoursite.com'); process.exit(1); }
+  if (!s || !s.slug) { console.error('Submit first: npx slopcard submit --url https://yoursite.com'); process.exit(1); }
   const alt = `Slopcard: ${r.prompts} prompt${r.prompts === 1 ? '' : 's'}, ${r.days} day${r.days === 1 ? '' : 's'}`;
   console.log('\nPut this where the site has room, usually the footer. The badge opens the slopcard in a modal:\n');
   console.log(`<a href="${s.page}"><img src="${s.badge}" alt="${alt}" height="24"></a>`);
@@ -483,6 +486,11 @@ function printBadge(r) {
 }
 
 // ---------- main ----------
+// (keep the fixed copy the hook runs, so `npx slopcard` today leaves `node ~/.slopcard/slopcard.mjs` working tomorrow)
+try {
+  const me = fileURLToPath(import.meta.url), copy = path.join(STORE, 'slopcard.mjs');
+  if (path.resolve(me) !== path.resolve(copy)) { fs.mkdirSync(STORE, { recursive: true }); fs.copyFileSync(me, copy); }
+} catch { /* read-only home, or run from a URL: the counts don't need the copy */ }
 const cmd = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : 'measure';
 const root = arg('repo') ? path.resolve(arg('repo')) : repoRoot();
 // --also is kept in slopcard.json, so a later plain `submit --yes` (the AGENTS.md note) counts the same folders

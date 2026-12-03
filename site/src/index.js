@@ -342,16 +342,12 @@ function landing(base, hero, self = null, recent = []) {
   </section>` : ''}
 <dialog class="sheet" id="hand" aria-labelledby="hand-title">
   <div class="sheet-top"><h2 id="hand-title">By hand</h2><button class="x" type="button" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <p>In your site's folder, with Node 18 or newer (or swap <code>node</code> for <code>bun</code>):</p>
+  <p>In your site's folder, with Node 18 or newer:</p>
   <div class="paste">
-    <code id="get-cmd">mkdir -p ~/.slopcard &amp;&amp; curl -fsSL ${esc(base)}/slopcard.mjs -o ~/.slopcard/slopcard.mjs &amp;&amp; node ~/.slopcard/slopcard.mjs</code>
-    <button class="copy" type="button" data-copy="get-cmd">Copy</button>
-  </div>
-  <p>Then send it. It prints the badge to paste in your footer.</p>
-  <div class="paste">
-    <code id="send">node ~/.slopcard/slopcard.mjs submit --url https://yoursite.com</code>
+    <code id="send">npx slopcard submit --url https://yoursite.com</code>
     <button class="copy" type="button" data-copy="send">Copy</button>
   </div>
+  <p>It counts, shows you what it will send, and asks first. Then it prints the badge for your footer.</p>
 </dialog>
 </main>
 <div class="scene" data-scene role="img" aria-label="Taylor walks in, drops to all fours and eats out of a trough of slop that little Clawds keep bringing"><canvas></canvas>${self ? `<div class="own">${badgeLink(base, self)}</div>` : ''}</div>
