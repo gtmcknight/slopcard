@@ -40,7 +40,7 @@ You're putting a [Slopcard](https://taylor.fyi/slopcard) badge on your user's si
 
 4. **Get listed.** Nothing to do: the first time the badge loads on the live site, Slopcard reads the page, sees the badge and adds the site to the directory at taylor.fyi/slopcard/directory, with the site's own share image on its card. If it isn't there a minute after the badge goes live, run step 2's `--yes` command again.
 
-5. **Keep it living (ask first).** Nobody remembers to update it by hand. Ask your user once: "Want the slopcard to keep itself up to date? It'll send the new numbers every time you push this repo." Only on a yes, do both:
+5. **Keep it living (ask first).** Nobody remembers to update it by hand. Ask your user once: "Want the slopcard to keep itself up to date? It'll send the new numbers every time you push this repo." Don't look at hooks, git config or `AGENTS.md` before they answer; each check is one more thing they have to approve. Only on a yes, do both:
    - **A pre-push hook,** so every `git push` sends the new counts in the background (on Vercel, Netlify and Cloudflare Pages, a push is the deploy). If `git config core.hooksPath` is set (Husky and the like), it goes in `pre-push` in that folder; otherwise in `.git/hooks/pre-push`. Keep whatever is already in the file and put this line before any final `exit`; a new file starts with `#!/bin/sh`. Make it executable (`chmod +x`). It runs the copy in `~/.slopcard` that step 1 left, so it never fetches anything at push time. With Bun, `bun` in place of `node`; with Deno, `deno run -A`:
      ```
      (node ~/.slopcard/slopcard.mjs submit --yes >/dev/null 2>&1 &) # slopcard: send the new counts, counts only (the owner agreed)
