@@ -191,23 +191,22 @@ function landing(base, wall, hero, self = null) {
     ? `<ul class="wall">${wall.map((r) => `<li><a class="tile" href="${base}/r/${esc(r.slug)}">${r.image ? `<img src="${esc(artSrc(base, r.slug, 640))}" alt="" loading="lazy" decoding="async">` : `<span class="noart">${markSvg(48)}</span>`}<b>${esc(r.name)}</b><span class="n"><strong>${num(r.prompts)}</strong> prompts · ${plural(r.days, 'day', 'days')}</span></a><a class="out" href="${esc(r.url)}" rel="ugc noopener" target="_blank">${esc(host(r.url))}</a></li>`).join('')}</ul>`
     : `<p class="empty">No sites yet. Put the badge on yours and it shows up here.</p>`;
   return HEAD(base, `${NAME}: proof of slop`, 'A badge that shows how much work went into a site made with AI: the prompts, hours and days, counted from your agents\' own logs.', '/') + `<style>${BASE_CSS}
-main{max-width:760px;margin:0 auto;padding:32px 24px 96px}
+main{max-width:760px;margin:0 auto;padding:32px 24px 64px}
 .top{display:flex;align-items:center;justify-content:space-between;height:48px}
 .top a{text-decoration:none;font-weight:500}
 .top a.mark{font-weight:700;display:inline-flex;align-items:center;gap:6px}
 .hero{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-top:48px}
 .hold{position:relative;flex:none;width:260px;height:340px}
 .hold canvas{position:absolute;left:0;bottom:0;image-rendering:pixelated;pointer-events:none}
-.held{position:absolute;left:0;bottom:0;pointer-events:none}
+.held{position:absolute;left:0;bottom:0;width:0;pointer-events:none}
 .held-in{position:relative;width:360px;transform:scale(.44) rotate(4deg);transform-origin:0 100%}
 .art.pig{display:grid;place-items:center;background:#f3f1ec}.art.pig svg{width:44%;height:auto}
 .slime{position:absolute;left:-4px;top:calc(100% - 14px);width:368px;height:110px}
 .slime .drop{animation:drop 3.2s cubic-bezier(.5,0,.9,.6) infinite 1.2s;opacity:0}
 @keyframes drop{0%{transform:none;opacity:0}8%{opacity:1}70%{transform:translateY(0);opacity:1}100%{transform:translateY(90px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.slime .drop{animation:none;opacity:1}}
-.scene{position:relative;height:216px;margin-top:64px}
-.scene canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
-.scene+.foot{margin-top:0;border-top:0;padding-top:12px}
+.scene{position:relative;height:216px}
+.scene canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;transform:scaleX(-1)}
 h1{margin:0 0 16px;font-size:56px;line-height:1.05;letter-spacing:-.035em;font-weight:700;text-wrap:balance}
 .lede{margin:0 0 24px;font-size:19px;color:var(--quiet);text-wrap:pretty}
 .button{display:inline-flex;align-items:center;height:44px;padding:0 20px;border-radius:8px;background:var(--ink);color:#fff;font-weight:500;text-decoration:none;transition:transform .15s cubic-bezier(.16,1,.3,1)}
@@ -249,7 +248,7 @@ dl.facts{margin:0}
 dl.facts dt{font-weight:700;margin-top:16px}
 dl.facts dt:first-child{margin-top:0}
 dl.facts dd{margin:4px 0 0;color:var(--quiet)}
-footer.foot{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-size:14px;color:var(--quiet);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}footer.foot p{margin:0}
+footer.foot{display:flex;justify-content:flex-end;padding:12px 24px 32px}
 @media (max-width:640px){.wall{grid-template-columns:1fr 1fr;gap:20px 12px}.hero{flex-direction:column;align-items:flex-start;margin-top:24px}.hold{width:230px;height:280px}.held-in{transform:scale(.36) rotate(4deg)}.scene{height:180px}h1{font-size:40px}.lede{font-size:17px}.paste{flex-direction:column}.copy{align-self:flex-start}figure{padding:32px 16px 40px;margin-left:-8px;margin-right:-8px}.wall li{flex-direction:column;align-items:flex-start;gap:4px}}
 </style>
 </head>
@@ -345,9 +344,9 @@ footer.foot{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);fo
     <dd>Anyone could edit their numbers before sending. A site joins the directory only once its badge is live on it.</dd>
   </dl>
 
-  <div class="scene" data-scene role="img" aria-label="Taylor walks in, drops to all fours and eats out of a trough of slop, and little Clawds fly out of it"><canvas></canvas></div>
-  <footer class="foot"><p>Made by <a href="https://taylor.fyi">Taylor McKnight</a>.</p>${self ? badgeLink(base, self) : ''}</footer>
 </main>
+<div class="scene" data-scene role="img" aria-label="Taylor walks in, drops to all fours and eats out of a trough of slop that little Clawds keep bringing"><canvas></canvas></div>
+${self ? `<footer class="foot">${badgeLink(base, self)}</footer>` : ''}
 <script async src="${base}/embed.js"></script>
 <script defer src="${base}/scene.js"></script>
 <script>

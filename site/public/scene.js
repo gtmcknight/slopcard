@@ -207,7 +207,7 @@ const STAND = P(30.3, 0, 0, [[1.6, -2, 0], [-0.9, -2, 0]], [[0.05, 0.25], [-0.05
 const CROUCH = P(22, 0.25, 0, [[1.6, -2, 0], [-0.9, -2, 0]], [[0.3, 0.5], [0.2, 0.5]]);
 const KNEEL = P(16.5, 0.15, 0, [[-13, -1.6, 2.75], [-13.6, -1.6, 2.75]], [[0.15, 0.3], [0.05, 0.3]]);
 const FOURS = P(16, 1.3, -0.45, [[-13, -1.6, 2.75], [-13.6, -1.6, 2.75]], [[0.0, 0.08], [-0.08, 0.08]]);
-const EAT = P(14.5, 1.8, 0.3, [[-13, -1.6, 2.75], [-13.6, -1.6, 2.75]], [[-0.9, 2.0], [-0.98, 2.0]]); // (butt up, head right down in the trough, elbows bent, hands on the floor outside it)
+const EAT = P(16, 1.66, 0.3, [[-13, -1.6, 2.75], [-13.6, -1.6, 2.75]], [[-0.9, 2.0], [-0.98, 2.0]]); // (face down in the slop, the back of his head and cap showing over it; elbows bent, hands outside)
 const mix = (A, B, t) => ({
   hip: lerp(A.hip, B.hip, t), rot: lerp(A.rot, B.rot, t), headTilt: lerp(A.headTilt, B.headTilt, t), lean: 0,
   feet: A.feet.map((f, i) => ({ a: [lerp(f[0], B.feet[i][0], t), lerp(f[1], B.feet[i][1], t)], ph: lerp(f[2], B.feet[i][2], t) })),
@@ -218,6 +218,43 @@ const KEYS = [STAND, CROUCH, KNEEL, KNEEL, FOURS, FOURS, EAT]; // at k = 0, 0.5,
 function rigAt(k) {
   const q = Math.max(0, Math.min(3, Math.round(k * 20) / 20)) * 2, i = Math.min(5, Math.floor(q));
   return mix(KEYS[i], KEYS[i + 1], ease(q - i));
+}
+// Every third time he comes up, he sits back on his heels, wipes his mouth with the back of his hand, takes a breath
+// and goes back in. Sitting back, his hips go 11 units back (dx) and his ankles come 11 forward under them, so his
+// knees and feet stay where they were on the floor.
+const q20 = (v) => Math.round(v * 20) / 20; // (every pose in twentieths: each one is rasterized once and kept)
+const blend = (A, B, t) => {
+  t = q20(t);
+  return {
+    hip: lerp(A.hip, B.hip, t), rot: lerp(A.rot, B.rot, t), headTilt: lerp(A.headTilt, B.headTilt, t), lean: 0, box: A.box, dx: lerp(A.dx || 0, B.dx || 0, t),
+    feet: A.feet.map((f, i) => ({ a: [lerp(f.a[0], B.feet[i].a[0], t), lerp(f.a[1], B.feet[i].a[1], t)], ph: lerp(f.ph, B.feet[i].ph, t) })),
+    arms: A.arms.map((a, i) => ({ t: lerp(a.t, B.arms[i].t, t), e: lerp(a.e, B.arms[i].e, t) })),
+  };
+};
+const SIT = { ...mix(...Array(2).fill(P(9, 0.08, 0.1, [[-2, -1.6, 2.75], [-2.6, -1.6, 2.75]], [[0.3, 0.15], [0.2, 0.15]])), 0), dx: -11 };
+const BREATH = { ...SIT, rot: -0.1, headTilt: -0.4 }; // (chin up, chest out)
+const WIPE = { t: 1.2, e: 2.43 }; // (his near forearm across his mouth)
+const DOWN = rigAt(2.9), UP = rigAt(2.15);
+const REST_S = 3.9; // how long the rest takes, from his head coming up to it going back in
+function restAt(v) {
+  if (v < 0.6) return blend(DOWN, SIT, ease(v / 0.6)); // up and back onto his heels
+  if (v < 1.8) { // the back of his hand across his mouth, twice
+    const w = v - 0.6, on = w < 0.2 ? w / 0.2 : w < 1.0 ? 1 : 1 - (w - 1.0) / 0.2, swipe = w > 0.2 && w < 1.0 ? 0.24 * Math.sin(((w - 0.2) / 0.8) * 4 * Math.PI) : 0;
+    const r = blend(SIT, SIT, 0), a = SIT.arms[0];
+    r.arms[0] = { t: q20(lerp(a.t, WIPE.t + swipe, on)), e: q20(lerp(a.e, WIPE.e, Math.min(1, on * 3))) }; // (the elbow bends first, so the hand comes up to his face and goes down by his side, never out in front)
+    r.headTilt = q20(r.headTilt + 0.15 * on);
+    return r;
+  }
+  if (v < 3.0) { const b = (v - 1.8) / 1.2; return blend(SIT, BREATH, b < 0.45 ? ease(b / 0.45) : b < 0.6 ? 1 : 1 - ease((b - 0.6) / 0.4)); } // in, hold, out
+  if (v < 3.6) return blend(SIT, UP, ease((v - 3.0) / 0.6)); // forward onto his hands
+  return rigAt(2.15 + 0.75 * ((v - 3.6) / 0.3)); // and back in
+}
+// which time down (n) he's on, and how far into it (u, s): every third one (from the first) ends in a rest
+const C = 5.2, REST = (n) => n % 3 === 0, LEN = (n) => C + (REST(n) ? REST_S - 1.2 : 0), CYCLE3 = LEN(0) + LEN(1) + LEN(2);
+function cycleAt(e) {
+  let n = Math.floor(e / CYCLE3) * 3, u = e % CYCLE3;
+  while (u >= LEN(n)) { u -= LEN(n); n++; }
+  return [n, u];
 }
 
   // the top: Taylor standing, his near arm up, the card's bottom corner in his hand (the card is the page's own,
@@ -237,7 +274,7 @@ function rigAt(k) {
   const el = document.querySelector('[data-scene]');
   if (!el) return;
   const cv = el.querySelector('canvas'), g = cv.getContext('2d');
-  const PEN = '#1c1c1c', PAGE = '#ffffff', SLOP = '#8e8e8c', CLAWD = '#d97757', H = 60;
+  const PEN = '#1c1c1c', PAGE = '#ffffff', SLOP = '#f2a27e', SLOP_DK = '#d97757', CLAWD = '#d97757', H = 60; // (the slop is Claude's orange, a shade lighter than the Clawds who bring it)
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let W = 0, HT = 0, FLOOR = 6, last = 0, trough = 0, stop = 0, start = 0, guys = [], lastBite = -1, served = -1, raf = 0, eaten = [];
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
@@ -245,7 +282,7 @@ function rigAt(k) {
     const S = +el.dataset.scale || (el.clientWidth >= 600 ? 3 : 2); // CSS pixels per sprite pixel (data-scale sets it, data-at where the trough's middle is)
     W = Math.round(el.clientWidth / S); HT = Math.round(el.clientHeight / S); FLOOR = Math.round(12 / S); // (the floor: 12 CSS px up, where the card stands)
     cv.width = W; cv.height = HT; g.imageSmoothingEnabled = false; setCtx(g);
-    trough = +el.dataset.at ? Math.round(W * +el.dataset.at - 25) : W - 50 - Math.round(48 / S); stop = trough - 16; // (his hands land at its near end, his head goes in over the wall) // the trough's left end (the card stands past its right end); where he stops
+    trough = +el.dataset.at ? Math.round(W * +el.dataset.at - 25) : W - TW - 40; stop = trough - 16; // (the page draws it mirrored: the trough at the left, 40 px in, room for a Clawd)
   }
   const floorY = () => HT - FLOOR;
   // the trough, in his pixels: dithered planks, an outline, two legs; the slop is drawn after him, so his face goes in
@@ -261,14 +298,16 @@ function rigAt(k) {
     }
   }
   // the slop: soft mounds over the rim in his art's ink, dithered, that slowly heave. Drawn before him, so his arms
-  // and shoulders stay on top; then again only round his head, so his face goes in and nothing else.
+  // and shoulders stay on top; then again only round his head, up to his mouth, so his face goes in and his cap
+  // always shows, however high a fresh heap is.
   function drawSlop(t, face) {
     const y = floorY(), x = trough, top = y - RIM;
     for (let ix = x + 1; ix < x + TW - 1; ix++) {
       const h = Math.max(0, 3 + Math.round(1.8 * Math.sin((ix - x) * 0.32 + t * 0.0015) + 0.8 * Math.sin((ix - x) * 0.71) - (eaten[ix - x] || 0)));
-      for (let iy = top - h; iy < top; iy++) {
+      const surf = face ? Math.max(top - h, Math.round(face[1]) - 1) : top - h;
+      for (let iy = surf; iy < top; iy++) {
         if (face && Math.hypot(ix - face[0], iy - face[1]) > 5.5) continue;
-        g.fillStyle = iy === top - h || ix === x + 1 || ix === x + TW - 2 ? PEN : BAYER[(iy & 3) * 4 + (ix & 3)] < 2 ? PEN : SLOP;
+        g.fillStyle = iy === surf || ix === x + 1 || ix === x + TW - 2 ? PEN : BAYER[(iy & 3) * 4 + (ix & 3)] < 3 ? SLOP_DK : SLOP;
         g.fillRect(ix, iy, 1, 1);
       }
     }
@@ -288,7 +327,7 @@ function rigAt(k) {
   // a lump of slop, its middle at (x, y)
   function lump(x, y) {
     [[-2, 2], [-4, 4], [-4, 4], [-3, 3]].forEach(([a, b], i) => {
-      for (let ix = a; ix <= b; ix++) { g.fillStyle = i === 0 || ix === a || ix === b ? PEN : SLOP; g.fillRect(Math.round(x) + ix, Math.round(y) - 2 + i, 1, 1); }
+      for (let ix = a; ix <= b; ix++) { g.fillStyle = i === 0 || ix === a || ix === b ? PEN : (ix + i) % 3 ? SLOP : SLOP_DK; g.fillRect(Math.round(x) + ix, Math.round(y) - 2 + i, 1, 1); }
     });
   }
   // the Clawds that keep it full: in from the right with a lump over his head, up on the trough's far end to tip it
@@ -335,7 +374,7 @@ function rigAt(k) {
     drawTrough();
     drawSlop(now);
     let face = null;
-    let x = stop, k = 3, shake = 0;
+    let x = stop, k = 3, shake = 0, rig = null;
     if (!still && t < walkMs) {
       x = from + t * WALK_V;
       person(Math.round(x), floorY(), H, 1, 'walk', 0, x - from, false, PEN);
@@ -345,21 +384,22 @@ function rigAt(k) {
       else if (s < 1.0) k = (s / 1.0) * 2; // down onto all fours
       else {
         // eating: his head goes in and stays in, rooting about (a quick shake); every 5.2 s he comes up to chew, just as
-        // a Clawd gets there with more, and goes back in
-        const e = s - 1.0, C = 5.2, n = Math.floor(e / C), u = e % C, walkT = (W + 10 - (trough + TW + 7)) / 0.55 / 60;
+        // a Clawd gets there with more, and goes back in (every third time, after a rest: restAt)
+        const e = s - 1.0, [n, u] = cycleAt(e), walkT = (W + 10 - (trough + TW + 7)) / 0.55 / 60;
         if (u >= Math.max(0, 4.0 - walkT) && served !== n) { served = n; serve(); }
         if (e < 0.4) k = 2 + 0.9 * (e / 0.4);
         else if (u < 4.0) { k = 2.9; shake = Math.sin(e * 40) > 0 ? 1 : -1; const b = Math.floor(e / 0.45); if (b !== lastBite) { lastBite = b; bite(stop + 24); } }
+        else if (REST(n)) rig = restAt(u - 4.0);
         else if (u < 4.3) k = 2.9 - 0.75 * ((u - 4.0) / 0.3);
         else if (u < 4.9) k = 2.15 + (Math.floor((u - 4.3) / 0.14) % 2 ? 0.08 : 0);
         else k = 2.15 + 0.75 * ((u - 4.9) / 0.3);
       }
-      const rig = rigAt(k);
+      rig = rig || rigAt(k);
       if (shake) { rig.headTilt += 0.16 * shake; rig.rot += 0.03 * shake; }
-      const cR = Math.cos(rig.rot), sR = Math.sin(rig.rot);
-      person(stop, floorY(), H, 1, 'stand', 0, 0, false, PEN, null, 0, rig);
+      const cR = Math.cos(rig.rot), sR = Math.sin(rig.rot), x0 = stop + Math.round(rig.dx || 0);
+      person(x0, floorY(), H, 1, 'stand', 0, 0, false, PEN, null, 0, rig);
       // (his head's middle, as person() places it: up(1.0, -23.4) in the turned torso's frame)
-      face = [stop + cR + 23.4 * sR, floorY() - rig.hip + sR - 23.4 * cR];
+      face = [x0 + cR + 23.4 * sR, floorY() - rig.hip + sR - 23.4 * cR];
     }
     if (face) { drawTrough(); drawSlop(now, face); } // (the trough's side over him: his head goes in, behind it)
     if (still) { const tp = clawd(trough + TW + 7, floorY(), 0, 1, -1); lump(trough + TW + 7, tp - 5); }
