@@ -252,6 +252,7 @@ function rigAt(k) {
   const TW = 50, RIM = 11; // the trough's width, and its rim's height off the floor
   function drawTrough() {
     const y = floorY(), x = trough, top = y - RIM;
+    g.fillStyle = PAGE; g.fillRect(x, top, TW, y - 3 - top); // (the wall is solid: what's behind it doesn't show through)
     g.fillStyle = PEN;
     for (const lx of [x + 3, x + TW - 6]) g.fillRect(lx, y - 3, 3, 3);
     for (let iy = top; iy < y - 3; iy++) for (let ix = x; ix < x + TW; ix++) {
@@ -302,7 +303,7 @@ function rigAt(k) {
         if (c.t >= 22 && !c.plop) { // (in: the trough fills back up, and heaps where it landed)
           c.plop = true;
           for (let i = 0; i < TW; i++) eaten[i] = Math.max(0, (eaten[i] || 0) - 1.5);
-          for (let i = -5; i <= 5; i++) eaten[TW - 9 + i] = Math.min(eaten[TW - 9 + i] || 0, -2.5 + Math.abs(i) * 0.4);
+          for (let i = -5; i <= 5; i++) eaten[14 + i] = Math.min(eaten[14 + i] || 0, -2.5 + Math.abs(i) * 0.4); // (a heap, right where he eats)
         }
         if (c.t >= 34) c.phase = 'out';
       } else c.x += 0.7 * k;
@@ -311,8 +312,8 @@ function rigAt(k) {
       const walking = c.phase !== 'tip', top = clawd(Math.round(c.x), floorY() - hop, walking ? Math.floor(c.x / 3) : 0, c.phase === 'in' || (c.phase === 'tip' && c.t < 14), c.phase === 'out' ? 1 : -1);
       if (c.phase === 'in') lump(c.x, top - 5);
       if (c.phase === 'tip' && c.t < 22) {
-        const u = c.t / 22, x0 = c.x, y0 = top - 5, x1 = trough + TW - 9, y1 = floorY() - RIM - 3;
-        lump(x0 + (x1 - x0) * u, y0 + (y1 - y0) * u - 9 * Math.sin(Math.PI * u));
+        const u = c.t / 22, x0 = c.x, y0 = top - 5, x1 = trough + 14, y1 = floorY() - RIM - 3;
+        lump(x0 + (x1 - x0) * u, y0 + (y1 - y0) * u - 16 * Math.sin(Math.PI * u));
       }
     }
   }
