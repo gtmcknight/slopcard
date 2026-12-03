@@ -171,6 +171,16 @@ async function claudeSession(file, m) {
     if (!line.includes('"timestamp"')) continue;
     let d;
     try { d = JSON.parse(line); } catch { continue; }
+    // a message typed while the agent was still working: Claude Code files it as an attachment to the running turn, not
+    // as a prompt of its own. Only ones the person typed (the same queue carries task and subagent notices).
+    if (d.type === 'attachment') {
+      const a = d.attachment;
+      if (cur && d.timestamp && a && a.type === 'queued_command' && a.origin && a.origin.kind === 'human') {
+        const id = a.source_uuid || a.delivery_id || d.uuid;
+        if (!seen.has(id)) { seen.add(id); cur.typed.push(t(d.timestamp)); }
+      }
+      continue;
+    }
     if ((d.type !== 'user' && d.type !== 'assistant') || !d.timestamp) continue;
     cwd = d.cwd || cwd;
     const msg = d.message && typeof d.message === 'object' ? d.message : {};
@@ -180,7 +190,7 @@ async function claudeSession(file, m) {
       if (!isResult && !d.isMeta) {
         flush();
         const now = t(d.timestamp);
-        cur = { start: now, human: !!(d.origin && d.origin.kind === 'human'), out: 0, segs: [[now, now]], hit: m.inside(cwd), elsewhere: m.elsewhere(cwd), hits: new Map() };
+        cur = { start: now, human: !!(d.origin && d.origin.kind === 'human'), typed: [], out: 0, segs: [[now, now]], hit: m.inside(cwd), elsewhere: m.elsewhere(cwd), hits: new Map() };
         continue;
       }
     }
@@ -205,10 +215,10 @@ async function claudeSession(file, m) {
   return {
     tool: 'claude',
     turns: turns.length,
-    prompts: turns.filter((x) => x.human).length,
+    prompts: turns.reduce((a, x) => a + (x.human ? 1 : 0) + x.typed.length, 0),
     out: turns.reduce((a, x) => a + x.out, 0),
-    // prompts by the day their turn started, and work segments for hours
-    starts: turns.filter((x) => x.human).map((x) => Math.round(x.start)),
+    // prompts by the day they were typed (a turn's own prompt at its start), and work segments for hours
+    starts: [...turns.filter((x) => x.human).map((x) => x.start), ...turns.flatMap((x) => x.typed)].map(Math.round),
     segs: turns.flatMap((x) => x.segs.filter(([a, b]) => b > a).map(([a, b]) => [Math.round(a), Math.round(b)])),
   };
 }

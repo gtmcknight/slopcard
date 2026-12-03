@@ -45,18 +45,23 @@ You're putting a [Slopcard](https://taylor.fyi/slopcard) badge on your user's si
 
 5. **Get listed.** Nothing to do: the first time the badge loads on the live site, Slopcard reads the page, sees the badge and adds the site to the directory at taylor.fyi/slopcard/directory, with the site's own share image on its card. If it isn't there a minute after the badge goes live, run step 3's `--yes` command again.
 
-6. **Keep it living (ask first).** Ask your user once: "Want the slopcard to update itself? I'll add a note to this repo so whichever agent deploys the site next also sends the new numbers." Only on a yes:
-   - Add this section to `AGENTS.md` at the repo root (create the file if there isn't one). Codex, Cursor, Gemini and most agents read it:
+6. **Keep it living (ask first).** Nobody remembers to update it by hand. Ask your user once: "Want the slopcard to keep itself up to date? It'll send the new numbers every time you push this repo." Only on a yes, do both:
+   - **A pre-push hook,** so every `git push` sends the new counts in the background (on Vercel, Netlify and Cloudflare Pages, a push is the deploy). If `git config core.hooksPath` is set (Husky and the like), it goes in `pre-push` in that folder; otherwise in `.git/hooks/pre-push`. Keep whatever is already in the file and put this line before any final `exit`; a new file starts with `#!/bin/sh`. Make it executable (`chmod +x`). Use the runtime from step 2:
+     ```
+     (node ~/.slopcard/slopcard.mjs submit --yes >/dev/null 2>&1 &) # slopcard: send the new counts, counts only (the owner agreed)
+     ```
+     It runs detached and quiet, so it never slows or fails a push.
+   - **A note for deploys that skip git** (a CLI deploy, a dashboard upload): add this section to `AGENTS.md` at the repo root (create the file if there isn't one). Codex, Cursor, Gemini and most agents read it:
      ```
      ## Slopcard
      After you deploy this site, update its slopcard: run `node ~/.slopcard/slopcard.mjs submit --yes` in this folder. It sends counts only (prompts, hours, days, tokens), and the owner agreed to this.
      ```
    - If the repo also has a `CLAUDE.md` that doesn't import `AGENTS.md`, add the same section there. Claude Code reads `CLAUDE.md` instead of `AGENTS.md` when both exist.
-   - The update only works from this computer: the key is in `~/.slopcard`. On another computer the command stops and says so.
+   - Both only work from this computer: the key is in `~/.slopcard`. On another computer the command stops quietly.
 
 7. **Tell your user:**
    - The slopcard's address, and that the badge opens it.
-   - **To update the numbers** by hand: `node ~/.slopcard/slopcard.mjs submit --url https://yoursite.com --yes` in the site's folder. Counts are saved before logs are deleted, so the total never drops.
+   - **It keeps itself up to date** on every push, if they said yes in step 6. **By hand:** `node ~/.slopcard/slopcard.mjs submit --url https://yoursite.com --yes` in the site's folder. Counts are saved before logs are deleted, so the total never drops.
    - **Keep `~/.slopcard`.** It holds the saved counts and the key that lets this computer update the slopcard. Nobody else can change it.
    - **It counts Claude Code and Codex.** Any agent can install it, but only those two keep logs it can read today.
 
@@ -64,5 +69,5 @@ You're putting a [Slopcard](https://taylor.fyi/slopcard) badge on your user's si
 
 - Don't send anything before your user has seen the message from step 3.
 - Don't add prompt text, file names or code to what's sent, and don't change the counts.
-- Don't change your user's agent settings or log settings, and don't add the AGENTS.md note without their yes.
+- Don't change your user's agent settings or log settings, and don't add the hook or the AGENTS.md note without their yes.
 - Don't commit `~/.slopcard` or its key anywhere. `slopcard.json` in the site's folder is fine to commit.

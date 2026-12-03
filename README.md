@@ -14,7 +14,7 @@ Paste this to your coding agent, in the site's folder:
 Read and follow taylor.fyi/slopcard/skill.md to put a slopcard on this site.
 ```
 
-It counts the work, shows you exactly what it will send, sends it when you say yes, and adds the badge.
+It counts the work, shows you exactly what it will send, sends it when you say yes, and adds the badge. Say yes once more and it keeps the numbers current: a git pre-push hook sends them every time you push.
 
 Or by hand, in the site's folder:
 
