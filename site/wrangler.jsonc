@@ -15,7 +15,9 @@
     "command": "for f in slopcard.mjs skill.md; do cmp -s ../$f public/$f || cp ../$f public/$f; done",
     "watch_dir": ["src", "public"]
   },
-  "assets": { "directory": "public", "binding": "ASSETS" },
+  // (the counter and skill.md go through the Worker, which adds charset=utf-8: served straight from assets they go out
+  // as bare text/markdown, and browsers then read them as Windows-1252)
+  "assets": { "directory": "public", "binding": "ASSETS", "run_worker_first": ["/skill.md", "/slopcard.mjs"] },
   // RESIZE: serve card art through the zone's image resizing (/cdn-cgi/image); needs Image Transformations on
   "vars": { "BASE": "https://taylor.fyi/slopcard", "RESIZE": "0" },
   "d1_databases": [

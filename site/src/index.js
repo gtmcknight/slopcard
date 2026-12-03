@@ -211,7 +211,8 @@ main{max-width:760px;margin:0 auto;padding:24px 24px 64px}
 .w-img{height:96px;margin-top:4px;border-radius:8px;background:var(--wash)}
 .w-foot{display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding-top:12px;border-top:1px solid var(--line)}
 .intro{margin:48px 0 40px}
-body.one{display:flex;flex-direction:column;min-height:100dvh}
+html:has(> body.one){height:100dvh}
+body.one{display:flex;flex-direction:column;min-height:100%} /* (fills what's left of the screen, under taylor.fyi's bar too: the bar pads html) */
 body.one main{flex:1;display:flex;flex-direction:column;width:100%;max-width:1040px;padding-bottom:0}
 .lead{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:64px;align-items:center;padding:8px 0 16px}
 .with{margin:0 0 12px;color:var(--quiet);text-wrap:pretty}
