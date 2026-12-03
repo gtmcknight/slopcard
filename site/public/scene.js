@@ -215,9 +215,25 @@ const mix = (A, B, t) => ({
   box: [-24, 34, -64],
 });
 const KEYS = [STAND, CROUCH, KNEEL, KNEEL, FOURS, FOURS, EAT]; // at k = 0, 0.5, 1, 1.5, 2, 2.5, 3
+// On all fours and eating, his hands stay planted on the floor just short of the trough (it starts 16 units ahead of
+// his hip), elbows bending back as his shoulders go down: each arm reaches its hand from the shoulder person() gives it.
+const HANDS = [[14, -2.2], [13, -2.2]]; // the near hand, the far one (the wrist, so the hand sits on the floor)
+function plant(rig) {
+  const cR = Math.cos(rig.rot), sR = Math.sin(rig.rot);
+  rig.arms = HANDS.map(([wx, wy], i) => {
+    const x = i ? 0.1 : 0.9, s0 = [x * cR + 15.7 * sR, -rig.hip + x * sR - 15.7 * cR]; // (up(x, -15.7), as person() has it)
+    const dx = wx - s0[0], dy = wy - s0[1], d = Math.min(9 + 8.6 - 0.01, Math.hypot(dx, dy));
+    const t = Math.atan2(dx, dy) - Math.acos(Math.max(-1, Math.min(1, (81 + d * d - 8.6 * 8.6) / (18 * d)))); // (the elbow back)
+    const el = [s0[0] + 9 * Math.sin(t), s0[1] + 9 * Math.cos(t)];
+    return { t, e: Math.atan2(wx - el[0], wy - el[1]) - t };
+  });
+  return rig;
+}
+FOURS.arms = plant(mix(FOURS, FOURS, 0)).arms.map((a) => [a.t, a.e]); // (so kneeling forward, his hands land where they then stay)
 function rigAt(k) {
   const q = Math.max(0, Math.min(3, Math.round(k * 20) / 20)) * 2, i = Math.min(5, Math.floor(q));
-  return mix(KEYS[i], KEYS[i + 1], ease(q - i));
+  const rig = mix(KEYS[i], KEYS[i + 1], ease(q - i));
+  return q >= 4 ? Object.assign(plant(rig), { planted: true }) : rig;
 }
 // Every third time he comes up, he sits back on his heels, wipes his mouth with the back of his hand, takes a breath
 // and goes back in. Sitting back, his hips go 11 units back (dx) and his ankles come 11 forward under them, so his
@@ -395,7 +411,7 @@ function cycleAt(e) {
         else k = 2.15 + 0.75 * ((u - 4.9) / 0.3);
       }
       rig = rig || rigAt(k);
-      if (shake) { rig.headTilt += 0.16 * shake; rig.rot += 0.03 * shake; }
+      if (shake) { rig.headTilt += 0.16 * shake; rig.rot += 0.03 * shake; plant(rig); } // (rooting about, his hands stay put)
       const cR = Math.cos(rig.rot), sR = Math.sin(rig.rot), x0 = stop + Math.round(rig.dx || 0);
       person(x0, floorY(), H, 1, 'stand', 0, 0, false, PEN, null, 0, rig);
       // (his head's middle, as person() places it: up(1.0, -23.4) in the turned torso's frame)
