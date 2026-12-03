@@ -126,7 +126,7 @@ function card(r, base, { dark = false, art: artHtml = null } = {}) {
 }
 
 const CARD_CSS = `
-.card{--bg:#fff;--fg:#0a0a0a;--q:#44453f;--ln:#e6e6e6;--spark:#1a7f37;--off:#e2e2e2;width:min(360px,100%);border-radius:16px;background:var(--bg);color:var(--fg);overflow:hidden;text-align:left;
+.card{--bg:#fff;--fg:#0a0a0a;--q:#44453f;--ln:#e6e6e6;--spark:#1a7f37;--off:#e6e6e6;width:min(360px,100%);border-radius:16px;background:var(--bg);color:var(--fg);overflow:hidden;text-align:left;
   box-shadow:0 0 0 1px rgba(10,10,10,.06),0 1px 1px rgba(10,10,10,.06),0 12px 32px rgba(10,10,10,.14);border:1px solid transparent}
 .card.dark{--bg:#0d1117;--fg:#e6edf3;--q:#9198a1;--ln:#30363d;--spark:#3fb950;--off:#30363d;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 12px 32px rgba(0,0,0,.35)}
 .card p{margin:0}
@@ -140,18 +140,18 @@ const CARD_CSS = `
 .card .url{margin-top:2px;font:400 14px/1.4 var(--mono);color:var(--q);overflow-wrap:anywhere}
 .card .hero{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-top:20px}
 .card .big{font:700 56px/1 var(--mono);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.card .big small{display:block;margin-top:6px;font:500 14px/1 var(--sans);letter-spacing:0;color:var(--q)}
+.card .big small{display:block;margin-top:8px;font:500 14px/1 var(--sans);letter-spacing:0;color:var(--q)}
 .card .spark{flex:1;max-width:160px;min-width:0}
-.card .bars{height:56px;display:flex;align-items:flex-end;gap:3px}
+.card .bars{height:56px;display:flex;align-items:flex-end;gap:2px}
 .card .bars i{flex:1;min-width:2px;background:var(--spark);border-radius:2px}
 .card .bars i.off{height:2px;background:var(--off)}
-.card .ends{display:flex;justify-content:space-between;margin-top:6px;font:400 12px/1 var(--mono);color:var(--q)}
+.card .ends{display:flex;justify-content:space-between;margin-top:8px;font:400 12px/1 var(--mono);color:var(--q)}
 .card .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0 0;padding-top:16px;border-top:1px solid var(--ln)}
 .card .stats div{display:flex;flex-direction:column-reverse}
 .card .stats dd{margin:0;font:700 17px/1.2 var(--mono);font-variant-numeric:tabular-nums}
 .card .stats dt{margin-top:2px;font:400 12px/1.3 var(--sans);color:var(--q)}
 .card .foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;font:400 12px/1.3 var(--sans);color:var(--q)}
-.card .mark{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--fg)}
+.card .mark{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--fg);font-variation-settings:"opsz" 56}
 .card .mark svg{flex:none}
 `;
 
@@ -161,7 +161,7 @@ const badgeLink = (base, r, dark = false) => `<a class="badge" href="${base}/r/$
 // The agents' marks, from Lobe Icons (MIT, (c) 2023 LobeHub, github.com/lobehub/lobe-icons)
 const CLAUDE_CODE = '<svg height="20" aria-hidden="true" viewBox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z" fill="#D97757" fill-rule="evenodd"></path></svg>';
 const CODEX = '<svg height="20" aria-hidden="true" viewBox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg"><path d="M19.503 0H4.496A4.496 4.496 0 000 4.496v15.007A4.496 4.496 0 004.496 24h15.007A4.496 4.496 0 0024 19.503V4.496A4.496 4.496 0 0019.503 0z" fill="#fff"></path><path d="M9.064 3.344a4.578 4.578 0 012.285-.312c1 .115 1.891.54 2.673 1.275.01.01.024.017.037.021a.09.09 0 00.043 0 4.55 4.55 0 013.046.275l.047.022.116.057a4.581 4.581 0 012.188 2.399c.209.51.313 1.041.315 1.595a4.24 4.24 0 01-.134 1.223.123.123 0 00.03.115c.594.607.988 1.33 1.183 2.17.289 1.425-.007 2.71-.887 3.854l-.136.166a4.548 4.548 0 01-2.201 1.388.123.123 0 00-.081.076c-.191.551-.383 1.023-.74 1.494-.9 1.187-2.222 1.846-3.711 1.838-1.187-.006-2.239-.44-3.157-1.302a.107.107 0 00-.105-.024c-.388.125-.78.143-1.204.138a4.441 4.441 0 01-1.945-.466 4.544 4.544 0 01-1.61-1.335c-.152-.202-.303-.392-.414-.617a5.81 5.81 0 01-.37-.961 4.582 4.582 0 01-.014-2.298.124.124 0 00.006-.056.085.085 0 00-.027-.048 4.467 4.467 0 01-1.034-1.651 3.896 3.896 0 01-.251-1.192 5.189 5.189 0 01.141-1.6c.337-1.112.982-1.985 1.933-2.618.212-.141.413-.251.601-.33.215-.089.43-.164.646-.227a.098.098 0 00.065-.066 4.51 4.51 0 01.829-1.615 4.535 4.535 0 011.837-1.388zm3.482 10.565a.637.637 0 000 1.272h3.636a.637.637 0 100-1.272h-3.636zM8.462 9.23a.637.637 0 00-1.106.631l1.272 2.224-1.266 2.136a.636.636 0 101.095.649l1.454-2.455a.636.636 0 00.005-.64L8.462 9.23z" fill="url(#codex-fill)"></path><defs><linearGradient gradientUnits="userSpaceOnUse" id="codex-fill" x1="12" x2="12" y1="3" y2="21"><stop stop-color="#B1A7FF"></stop><stop offset=".5" stop-color="#7A9DFF"></stop><stop offset="1" stop-color="#3941FF"></stop></linearGradient></defs></svg>';
-const NAV = (base, here = '') => `<nav class="top" aria-label="Slopcard"><a class="mark" href="${base}/">${markSvg(20)}slopcard</a><span class="links"><a href="${base}/"${here === 'home' ? ' aria-current="page"' : ''}>Home</a><a href="${base}/directory"${here === 'directory' ? ' aria-current="page"' : ''}>Directory</a></span></nav>`;
+const NAV = (base, here = '') => `<nav class="top" aria-label="Slopcard"><a class="mark" href="${base}/">${markSvg(20)}Slopcard</a><span class="links"><a href="${base}/"${here === 'home' ? ' aria-current="page"' : ''}>Home</a><a href="${base}/directory"${here === 'directory' ? ' aria-current="page"' : ''}>Directory</a></span></nav>`;
 const HEAD = (base, title, desc, path, extra = '', image = `${base}/og.png`) => `<!doctype html>
 <html lang="en">
 <head>
@@ -181,7 +181,7 @@ const HEAD = (base, title, desc, path, extra = '', image = `${base}/og.png`) => 
 ${extra}`;
 
 const BASE_CSS = `
-:root{--ink:#0a0a0a;--quiet:#44453f;--line:#e6e6e6;--wash:#f6f6f6;--ground:#f3f2ee;--sans:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",system-ui,sans-serif;--mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;color-scheme:light}
+:root{--ink:#0a0a0a;--quiet:#44453f;--line:#e6e6e6;--ground:#f3f2ee;--sans:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",system-ui,sans-serif;--mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;color-scheme:light}
 *{box-sizing:border-box}
 html{background:#fff}
 body{margin:0;background:#fff;color:var(--ink);font:400 17px/1.55 var(--sans);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
@@ -189,7 +189,7 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
 a:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px}
 .badge{display:block;line-height:0;border-radius:6px}
 .top a{text-decoration:none}
-.top .mark{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+.top .mark{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-variation-settings:"opsz" 56} /* (the wordmark in the headline's cut: small text otherwise gets the rounder Text cut) */
 .top .links{display:flex;gap:20px}
 .top .links a{font-weight:500;color:var(--quiet)}
 .top .links a:hover,.top .links a[aria-current]{color:var(--ink)}
@@ -198,7 +198,7 @@ ${CARD_CSS}`;
 const SITE_CSS = `
 main{max-width:1040px;margin:0 auto;padding:24px 24px 64px}
 .top{display:flex;align-items:center;justify-content:space-between;height:48px}
-.chrome{display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;background:var(--wash);border-bottom:1px solid var(--line)}
+.chrome{display:flex;align-items:center;gap:8px;height:32px;padding:0 12px;background:var(--ground);border-bottom:1px solid var(--line)}
 .chrome i{width:8px;height:8px;border-radius:50%;background:var(--line)}
 .chrome span{flex:1;margin-left:8px;height:20px;border-radius:8px;background:#fff;font:400 12px/20px var(--mono);color:var(--quiet);text-align:center}
 .site{display:flex;flex-direction:column;gap:8px;padding:16px 20px}
@@ -208,7 +208,7 @@ main{max-width:1040px;margin:0 auto;padding:24px 24px 64px}
 .w-h{width:70%;height:16px;border-radius:2px;background:var(--line)}
 .w-t{height:8px;border-radius:2px;background:var(--line)}
 .w-t.short{width:80%}
-.w-img{height:96px;margin-top:4px;border-radius:8px;background:var(--wash)}
+.w-img{height:96px;margin-top:4px;border-radius:8px;background:var(--ground)}
 .w-foot{display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding-top:12px;border-top:1px solid var(--line)}
 .intro{margin:48px 0 40px}
 html:has(> body.one){height:100dvh}
@@ -217,7 +217,7 @@ body.one main{flex:1;display:flex;flex-direction:column;width:100%;padding-botto
 .lead{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:64px;align-items:center;padding:8px 0 16px}
 .with{margin:0 0 12px;color:var(--quiet);text-wrap:pretty}
 .agent{color:var(--ink);font-weight:500;white-space:nowrap}
-.agent svg{vertical-align:-4px;margin-right:6px}
+.agent svg{vertical-align:-4px;margin-right:8px}
 .term{display:flex;align-items:flex-start;gap:16px;padding:20px;border-radius:12px;background:var(--ink);color:#fff}
 .term p{flex:1;margin:0;overflow-wrap:anywhere}
 .term p:before{content:"›";color:#d97757;font-weight:700;margin-right:8px}
@@ -228,7 +228,7 @@ body.one main{flex:1;display:flex;flex-direction:column;width:100%;padding-botto
 @keyframes blink{50%{opacity:0}}
 .below{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:24px;margin-top:4px;font-size:14px}
 .trust{margin:0;color:var(--quiet)}
-.trust svg{vertical-align:-3px;margin-right:6px}
+.trust svg{vertical-align:-3px;margin-right:8px}
 .trust em{color:var(--ink)}
 .demo{position:relative;padding-top:40px}
 .wire{width:100%;border-radius:12px;background:#fff;overflow:hidden;box-shadow:0 0 0 1px rgba(10,10,10,.06),0 1px 1px rgba(10,10,10,.06),0 12px 32px rgba(10,10,10,.14)}
@@ -474,7 +474,7 @@ html,body{background:var(--ground)}
 main{min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:24px 24px 64px}
 .top{width:min(992px,100%);height:48px;display:flex;align-items:center;justify-content:space-between;margin-bottom:48px}
 .under{width:min(360px,100%);margin-top:20px;text-align:center;font-size:14px;color:var(--quiet)}
-.under p{margin:0 0 6px}
+.under p{margin:0 0 8px}
 .under a{font-weight:500;color:var(--ink)}
 </style>
 </head>

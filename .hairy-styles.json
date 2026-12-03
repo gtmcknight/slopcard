@@ -1,0 +1,39 @@
+{
+  "keep": [
+    {
+      "unit": "spacing",
+      "value": -24,
+      "why": "the recent row runs edge to edge on a phone"
+    },
+    {
+      "unit": "borders",
+      "value": "1.25px solid",
+      "why": "the hero's card is the real card at 80%"
+    },
+    {
+      "unit": "icons",
+      "value": "16×13",
+      "why": "the pig on the hero's card, at 80%"
+    },
+    {
+      "unit": "icons",
+      "value": 16,
+      "why": "the lock: gtm-ui's icon size, the one UI icon on the page"
+    }
+  ],
+  "scale": {
+    "sizes": [
+      12,
+      14,
+      17,
+      20,
+      40,
+      56
+    ],
+    "weights": [
+      400,
+      500,
+      700
+    ]
+  }
+}
