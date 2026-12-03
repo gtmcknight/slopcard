@@ -1,4 +1,4 @@
-// Slopcard's Taylor (the taylor.fyi walker). At the top he holds up Slopcard's own card ([data-hold]). At the foot
+// Slopcard's Taylor (the taylor.fyi walker). At the foot of the page
 // ([data-scene]) he walks in, drops to all fours and eats out of a trough of slop, and little Clawds (Claude Code's guy,
 // as the homepage draws him) keep it full: each walks in with a lump of slop over his head and tips it in. Drawn in his pixels: one sprite pixel is three CSS pixels (two on a phone). Reduced motion: he's
 // already eating.
@@ -272,20 +272,6 @@ function cycleAt(e) {
   while (u >= LEN(n)) { u -= LEN(n); n++; }
   return [n, u];
 }
-
-  // the top: Taylor standing, his near arm up, the card's bottom corner in his hand (the card is the page's own,
-  // laid over the canvas, and his hand is drawn over the card)
-  const hold = document.querySelector('[data-hold]');
-  function drawHold() {
-    const cv2 = hold.querySelector('canvas'), held = hold.querySelector('.held'), g2 = cv2.getContext('2d');
-    const S = hold.clientWidth >= 250 ? 3 : 2, w = 48, h = 70;
-    cv2.width = w; cv2.height = h; cv2.style.width = w * S + 'px'; cv2.style.height = h * S + 'px';
-    g2.imageSmoothingEnabled = false; setCtx(g2);
-    const [hx, hy] = person(16, h - 1, 60, 1, 'stand', 0, 0, false, '#1c1c1c', { t: 2.5, e: 0.12 });
-    held.style.left = Math.round(hx * S - 6) + 'px';
-    held.style.bottom = Math.round((h - hy) * S - 10) + 'px';
-  }
-  if (hold) { drawHold(); addEventListener('resize', drawHold); }
 
   const el = document.querySelector('[data-scene]');
   if (!el) return;

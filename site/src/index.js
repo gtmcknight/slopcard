@@ -155,7 +155,6 @@ const CARD_CSS = `
 .card .mark svg{flex:none}
 `;
 
-const SLIME = '<svg class="slime" viewBox="0 0 368 110" aria-hidden="true"><g fill="#02ca76"><rect x="0" y="0" width="368" height="24" rx="12"/><rect x="34.5" y="8" width="11" height="30" rx="5.5"/><rect x="89" y="8" width="14" height="52" rx="7"/><rect x="144.5" y="8" width="11" height="22" rx="5.5"/><rect x="207" y="8" width="14" height="64" rx="7"/><rect x="264.5" y="8" width="11" height="34" rx="5.5"/><rect x="311" y="8" width="14" height="48" rx="7"/><circle cx="18" cy="22" r="9"/><circle cx="68" cy="22" r="9"/><circle cx="124" cy="22" r="9"/><circle cx="182" cy="22" r="9"/><circle cx="244" cy="22" r="9"/><circle cx="296" cy="22" r="9"/><circle cx="348" cy="22" r="9"/><path class="drop" d="M214 78 c-6 9 -9 14 -9 18 a9 9 0 0 0 18 0 c0 -4 -3 -9 -9 -18z"/></g><g fill="#fff" opacity=".55"><rect x="22" y="6" width="34" height="4" rx="2"/><rect x="190" y="7" width="20" height="4" rx="2"/><rect x="92" y="24" width="4" height="14" rx="2"/><rect x="210" y="26" width="4" height="22" rx="2"/></g></svg>';
 
 // ---------- pages ----------
 const badgeLink = (base, r, dark = false) => `<a class="badge" href="${base}/r/${esc(r.slug)}"><img src="${base}/badge/${esc(r.slug)}.svg${dark ? '?theme=dark' : ''}" alt="Slopcard: ${plural(r.prompts, 'prompt', 'prompts')}, ${plural(r.days, 'day', 'days')}" height="24"></a>`;
@@ -195,18 +194,20 @@ const SITE_CSS = `
 main{max-width:760px;margin:0 auto;padding:32px 24px 64px}
 .top{display:flex;align-items:center;justify-content:space-between;height:48px}
 .hero{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-top:48px}
-.hold{position:relative;flex:none;width:260px;height:340px}
-.hold canvas{position:absolute;left:0;bottom:0;image-rendering:pixelated;pointer-events:none}
-.held{position:absolute;left:0;bottom:0;width:0;pointer-events:none}
-.held-in{position:relative;width:144px;transform:rotate(4deg);transform-origin:0 100%}
-.mini{background:#fff;border-radius:12px;overflow:hidden;text-align:center;padding-bottom:20px;box-shadow:0 0 0 1px rgba(10,10,10,.06),0 1px 1px rgba(10,10,10,.06),0 12px 32px rgba(10,10,10,.14)}
-.mini .pig{display:grid;place-items:center;height:96px;background:var(--ground)}
-.mini .n{margin:12px 0 0;font:700 40px/1 var(--mono);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.mini .l{margin:4px 0 0;font:500 14px/1 var(--sans);color:var(--quiet)}
-.slime{position:absolute;left:-3px;top:calc(100% - 6px);width:calc(100% + 6px);height:auto;overflow:visible}
-.slime .drop{animation:drop 3.2s cubic-bezier(.5,0,.9,.6) infinite 1.2s;opacity:0}
-@keyframes drop{0%{transform:none;opacity:0}8%{opacity:1}70%{transform:translateY(0);opacity:1}100%{transform:translateY(90px);opacity:0}}
-@media (prefers-reduced-motion:reduce){.slime .drop{animation:none;opacity:1}}
+.wire{flex:none;width:300px;border-radius:12px;background:#fff;overflow:hidden;box-shadow:0 0 0 1px rgba(10,10,10,.06),0 1px 1px rgba(10,10,10,.06),0 12px 32px rgba(10,10,10,.14)}
+.chrome{display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;background:var(--wash);border-bottom:1px solid var(--line)}
+.chrome i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.chrome span{flex:1;margin-left:8px;height:20px;border-radius:8px;background:#fff;font:400 12px/20px var(--mono);color:var(--quiet);text-align:center}
+.site{display:flex;flex-direction:column;gap:8px;padding:16px 20px}
+.w-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.w-top b{width:16px;height:16px;border-radius:2px;background:var(--line);margin-right:auto}
+.w-top i,.w-foot i{width:32px;height:8px;border-radius:2px;background:var(--line)}
+.w-h{width:70%;height:16px;border-radius:2px;background:var(--line)}
+.w-t{height:8px;border-radius:2px;background:var(--line)}
+.w-t.short{width:80%}
+.w-img{height:96px;margin-top:4px;border-radius:8px;background:var(--ground)}
+.w-foot{display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding-top:12px;border-top:1px solid var(--line)}
+.w-foot i{width:64px}
 .scene{position:relative;height:216px}
 .scene canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;transform:scaleX(-1)}
 h1{margin:0 0 16px;font-size:56px;line-height:1.05;letter-spacing:-.035em;font-weight:700;text-wrap:balance}
@@ -251,7 +252,7 @@ dl.facts dt{font-weight:700;margin-top:16px}
 dl.facts dt:first-child{margin-top:0}
 dl.facts dd{margin:4px 0 0;color:var(--quiet)}
 footer.foot{display:flex;justify-content:flex-end;padding:12px 24px 32px}
-@media (max-width:640px){.wall{grid-template-columns:1fr 1fr;gap:20px 12px}.hero{flex-direction:column;align-items:flex-start;margin-top:24px}.hold{width:230px;height:280px}.held-in{width:120px}.mini .pig{height:80px}.scene{height:180px}h1{font-size:40px}.lede{font-size:17px}.paste{flex-direction:column}.copy{align-self:flex-start}figure{padding:32px 16px 40px;margin-left:-8px;margin-right:-8px}.wall li{flex-direction:column;align-items:flex-start;gap:4px}}
+@media (max-width:640px){.wall{grid-template-columns:1fr 1fr;gap:20px 12px}.hero{flex-direction:column;align-items:flex-start;margin-top:24px}.wire{width:100%}.scene{height:180px}h1{font-size:40px}.lede{font-size:17px}.paste{flex-direction:column}.copy{align-self:flex-start}figure{padding:32px 16px 40px;margin-left:-8px;margin-right:-8px}.wall li{flex-direction:column;align-items:flex-start;gap:4px}}
 .intro{margin:48px 0 40px}
 `;
 
@@ -274,9 +275,16 @@ function landing(base, hero, self = null) {
       <p class="lede">A badge that shows how much work went into a site made with AI: the prompts, hours and days, counted from your agents' own logs.</p>
       <a class="button" href="#how">Get your slopcard</a>
     </div>
-    <div class="hold" data-hold role="img" aria-label="Taylor, from taylor.fyi, holds up a slopcard: ${plural((self || hero).prompts, 'prompt', 'prompts')}, dripping slime">
-      <div class="held" inert><div class="held-in"><div class="mini"><div class="pig">${markSvg(72)}</div><p class="n">${num((self || hero).prompts)}</p><p class="l">${(self || hero).prompts === 1 ? 'prompt' : 'prompts'}</p></div>${SLIME}</div></div>
-      <canvas></canvas>
+    <div class="wire">
+      <div class="chrome" aria-hidden="true"><i></i><i></i><i></i><span>yoursite.com</span></div>
+      <div class="site">
+        <div class="w-top" aria-hidden="true"><b></b><i></i><i></i></div>
+        <div class="w-h" aria-hidden="true"></div>
+        <div class="w-t" aria-hidden="true"></div>
+        <div class="w-t short" aria-hidden="true"></div>
+        <div class="w-img" aria-hidden="true"></div>
+        <div class="w-foot"><i aria-hidden="true"></i>${badgeLink(base, self || hero)}</div>
+      </div>
     </div>
   </div>
 
