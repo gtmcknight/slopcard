@@ -6,3 +6,4 @@ site/public/slopcard.mjs
 site/public/skill.md
 # research and design drafts: the counts behind them come from one person's agent logs
 lab/
+site/.dev.vars
