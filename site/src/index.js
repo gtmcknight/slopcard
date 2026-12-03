@@ -94,7 +94,7 @@ const pigInner = (small = true) => {
 };
 // A site's share image, made small by Cloudflare's image resizing when the zone has it on (RESIZE=1): `w` pixels
 // wide, in the browser's best format. Without it, the image as the site has it.
-let RESIZE = false;
+let RESIZE = false, PAGE_CACHE = 'public, max-age=60';
 const artSrc = (base, slug, w) => {
   const path = `/art/${encodeURIComponent(slug)}`;
   if (!RESIZE) return base + path;
@@ -691,6 +691,7 @@ async function badgeSeen(env, r, req) {
 export default {
   async fetch(req, env, ctx) {
     RESIZE = env.RESIZE === '1';
+    PAGE_CACHE = env.DEV === '1' ? 'no-store' : 'public, max-age=60'; // (on this computer, every load is fresh)
     const url = new URL(req.url);
     const base = (env.BASE || url.origin).replace(/\/$/, '');
     const p = url.pathname.replace(/\/+$/, '') || '/';
@@ -708,12 +709,12 @@ export default {
         // (Slopcard's own slopcard, in the footer like everyone else's, once it has one)
         const own = await D.prepare('SELECT * FROM cards WHERE url = ? ORDER BY updated DESC LIMIT 1').bind(base).first();
         const self = own ? { ...own, by_day: JSON.parse(own.by_day), tools: JSON.parse(own.tools) } : null;
-        return html(landing(base, (results || []).filter((r) => r.url !== EXAMPLE.url), hero, self), 200, { 'cache-control': 'public, max-age=60' });
+        return html(landing(base, (results || []).filter((r) => r.url !== EXAMPLE.url), hero, self), 200, { 'cache-control': PAGE_CACHE });
       }
       let m = p.match(/^\/r\/([a-z0-9-]{1,64})$/);
       if (m) {
         const r = await getCard(env, m[1]);
-        return r ? html(cardPage(base, r, url.searchParams.has('embed'), url.searchParams.get('theme') === 'dark'), 200, { 'cache-control': 'public, max-age=60' }) : html(notFound(base), 404);
+        return r ? html(cardPage(base, r, url.searchParams.has('embed'), url.searchParams.get('theme') === 'dark'), 200, { 'cache-control': PAGE_CACHE }) : html(notFound(base), 404);
       }
       m = p.match(/^\/badge\/([a-z0-9-]{1,64})\.svg$/);
       if (m) {

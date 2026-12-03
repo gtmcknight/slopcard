@@ -8,8 +8,13 @@
   "compatibility_flags": ["global_fetch_strictly_public"],
   "workers_dev": false,
   "preview_urls": false,
-  // (the counter and the skill live at the repo's root; deploys and dev copy them in to serve, so there's one of each)
-  "build": { "command": "cp ../slopcard.mjs ../skill.md public/" },
+  // (the counter and the skill live at the repo's root; deploys and dev copy them in to serve, so there's one of each.
+  // Only when they differ: dev watches public/ too, so an edit to scene.js reloads the open page, and a copy every time
+  // would set that off forever)
+  "build": {
+    "command": "for f in slopcard.mjs skill.md; do cmp -s ../$f public/$f || cp ../$f public/$f; done",
+    "watch_dir": ["src", "public"]
+  },
   "assets": { "directory": "public", "binding": "ASSETS" },
   // RESIZE: serve card art through the zone's image resizing (/cdn-cgi/image); needs Image Transformations on
   "vars": { "BASE": "https://taylor.fyi/slopcard", "RESIZE": "0" },
