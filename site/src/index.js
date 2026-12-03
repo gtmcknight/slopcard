@@ -196,7 +196,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset
 ${CARD_CSS}`;
 
 const SITE_CSS = `
-main{max-width:760px;margin:0 auto;padding:24px 24px 64px}
+main{max-width:1040px;margin:0 auto;padding:24px 24px 64px}
 .top{display:flex;align-items:center;justify-content:space-between;height:48px}
 .chrome{display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;background:var(--wash);border-bottom:1px solid var(--line)}
 .chrome i{width:8px;height:8px;border-radius:50%;background:var(--line)}
@@ -213,7 +213,7 @@ main{max-width:760px;margin:0 auto;padding:24px 24px 64px}
 .intro{margin:48px 0 40px}
 html:has(> body.one){height:100dvh}
 body.one{display:flex;flex-direction:column;min-height:100%} /* (fills what's left of the screen, under taylor.fyi's bar too: the bar pads html) */
-body.one main{flex:1;display:flex;flex-direction:column;width:100%;max-width:1040px;padding-bottom:0}
+body.one main{flex:1;display:flex;flex-direction:column;width:100%;padding-bottom:0}
 .lead{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:64px;align-items:center;padding:8px 0 16px}
 .with{margin:0 0 12px;color:var(--quiet);text-wrap:pretty}
 .agent{color:var(--ink);font-weight:500;white-space:nowrap}
@@ -249,7 +249,6 @@ body.one main{flex:1;display:flex;flex-direction:column;width:100%;max-width:104
 .strip{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
 .strip li{min-width:0}
 .strip li:nth-child(n+7){display:none}
-.strip b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .own{position:absolute;right:24px;bottom:24px}
 .scene{position:relative;flex:none;height:192px}
 .scene canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;transform:scaleX(-1)}
@@ -280,24 +279,25 @@ h2{margin:0 0 8px;font-size:28px;line-height:1.2;letter-spacing:-.02em;font-weig
 .paste [contenteditable]:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:2px}
 .copy{flex:none;font:inherit;font-size:14px;font-weight:500;min-width:72px;height:44px;padding:0 16px;border-radius:8px;border:0;background:var(--ink);color:#fff;cursor:pointer}
 .copy:active{transform:scale(.97)}
-.wall{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:24px 20px}
+.wall{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:24px 16px}
 .wall li{min-width:0}
 .tile{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--ink)}
 .tile img,.tile .noart{display:block;width:100%;aspect-ratio:1200/630;object-fit:cover;border-radius:12px;background:var(--ground);margin-bottom:8px;outline:1px solid rgba(10,10,10,.1);outline-offset:-1px;transition:transform .2s cubic-bezier(.16,1,.3,1)}
 .tile .noart{display:grid;place-items:center}
 .tile:active img,.tile:active .noart{transform:scale(.98)}
-.tile b{font-weight:700}
+.tile b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tile .n{font-size:14px;color:var(--quiet);font-variant-numeric:tabular-nums}
 .tile .n strong{color:var(--ink);font-weight:700}
-.out{font:400 14px/1.5 var(--mono);color:var(--quiet);text-decoration:none;overflow-wrap:anywhere}
+.out{display:block;font:400 14px/1.5 var(--mono);color:var(--quiet);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .out:hover{text-decoration:underline}
 .empty{margin:0;color:var(--quiet)}
+@media (max-width:900px){.wall,.strip{grid-template-columns:repeat(4,minmax(0,1fr))}.strip li:nth-child(n+5){display:none}}
 @media (max-width:640px){.wall{grid-template-columns:1fr 1fr;gap:20px 12px}.lead{grid-template-columns:1fr;gap:40px;padding:24px 0 40px}.strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -24px;padding:0 24px;scroll-padding:0 24px}.strip li{flex:0 0 60%;scroll-snap-align:start}.strip li:nth-child(n+7){display:block}.term{flex-direction:column}.term .copy{align-self:flex-start}.sheet{width:100%;max-width:none;margin:auto 0 0;border-radius:16px 16px 0 0;padding-bottom:32px}.sheet[open]{animation:sheet-up .25s cubic-bezier(.16,1,.3,1)}.wire{width:100%}.scene{height:180px}h1{font-size:40px}.lede{font-size:17px}.paste{flex-direction:column}.copy{align-self:flex-start}.wall li{flex-direction:column;align-items:flex-start;gap:4px}}
 `;
 
 // the directory: every listed site's tile
 const wallList = (base, wall) => wall.length
-  ? `<ul class="wall">${wall.map((r) => `<li><a class="tile" href="${base}/r/${esc(r.slug)}">${r.image ? `<img src="${esc(artSrc(base, r.slug, 640))}" alt="" loading="lazy" decoding="async">` : `<span class="noart">${markSvg(48)}</span>`}<b>${esc(r.name)}</b><span class="n"><strong>${num(r.prompts)}</strong> prompts · ${plural(r.days, 'day', 'days')}</span></a><a class="out" href="${esc(r.url)}" rel="ugc noopener" target="_blank">${esc(host(r.url))}</a></li>`).join('')}</ul>`
+  ? `<ul class="wall">${wall.map((r) => `<li><a class="tile" href="${base}/r/${esc(r.slug)}">${r.image ? `<img src="${esc(artSrc(base, r.slug, 640))}" alt="" loading="lazy" decoding="async">` : `<span class="noart">${markSvg(48)}</span>`}<b>${esc(r.name)}</b><span class="n"><strong>${num(r.prompts)}</strong> prompts · ${plural(r.days, 'day', 'days')}</span></a><a class="out" href="${esc(r.url)}" title="${esc(host(r.url))}" rel="ugc noopener" target="_blank">${esc(host(r.url))}</a></li>`).join('')}</ul>`
   : `<p class="empty">No sites yet. Put the badge on yours and it shows up here.</p>`;
 
 function landing(base, hero, self = null, recent = []) {
@@ -471,8 +471,8 @@ setTimeout(() => grow(null), 1500); // opened on its own: just show it
   const noindex = r.listed === 0 ? '<meta name="robots" content="noindex">' : '';
   return HEAD(base, title, desc, `/r/${r.slug}`, noindex, r.image ? `${base}/art/${esc(r.slug)}` : `${base}/og.png`) + `<style>${BASE_CSS}
 html,body{background:var(--ground)}
-main{min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:24px 16px 64px}
-.top{width:min(360px,100%);height:48px;display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+main{min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:24px 24px 64px}
+.top{width:min(992px,100%);height:48px;display:flex;align-items:center;justify-content:space-between;margin-bottom:48px}
 .under{width:min(360px,100%);margin-top:20px;text-align:center;font-size:14px;color:var(--quiet)}
 .under p{margin:0 0 6px}
 .under a{font-weight:500;color:var(--ink)}
@@ -493,7 +493,7 @@ main{min-height:100dvh;display:flex;flex-direction:column;align-items:center;pad
 
 function notFound(base) {
   return HEAD(base, 'No slopcard here', 'This slopcard does not exist.', '/') + `<style>${BASE_CSS}
-main{max-width:760px;margin:0 auto;padding:32px 24px 96px}h1{font-size:28px;margin:48px 0 8px}p{color:var(--quiet);margin:0}</style></head>
+main{max-width:1040px;margin:0 auto;padding:24px 24px 96px}.top{display:flex;align-items:center;justify-content:space-between;height:48px}h1{font-size:28px;margin:48px 0 8px}p{color:var(--quiet);margin:0}</style></head>
 <body><main>${NAV(base)}<h1>No slopcard here</h1><p>Check the link, or <a href="${base}/">get a slopcard for your site</a>.</p></main></body></html>`;
 }
 
