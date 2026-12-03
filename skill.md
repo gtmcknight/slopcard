@@ -1,6 +1,6 @@
 # Slopcard: put a slopcard on a site
 
-You're putting a [Slopcard](https://taylor.fyi/slopcard) badge on your user's site: proof of slop. It counts the prompts, agent hours and days that went into the site from the coding agents' own logs on this computer (Claude Code and Codex), sends those counts to taylor.fyi/slopcard, and gives back a badge that opens the site's slopcard. Free. It needs Node 18 or newer.
+You're putting a [Slopcard](https://taylor.fyi/slopcard) badge on your user's site: proof of slop. It counts the prompts, agent hours and days that went into the site from the coding agents' own logs on this computer (Claude Code and Codex), sends those counts to taylor.fyi/slopcard, and gives back a badge that opens the site's slopcard. Free. It runs on Node 18 or newer, Bun or Deno: use whichever is installed (with Bun, `bun` in place of `node`; with Deno, `deno run -A`). If none is, ask your user to install Bun, one command with no admin rights: `curl -fsSL https://bun.sh/install | bash` (on Windows, `powershell -c "irm bun.sh/install.ps1 | iex"`).
 
 ## What you need from your user
 

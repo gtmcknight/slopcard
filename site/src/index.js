@@ -158,6 +158,9 @@ const CARD_CSS = `
 
 // ---------- pages ----------
 const badgeLink = (base, r, dark = false) => `<a class="badge" href="${base}/r/${esc(r.slug)}"><img src="${base}/badge/${esc(r.slug)}.svg${dark ? '?theme=dark' : ''}" alt="Slopcard: ${plural(r.prompts, 'prompt', 'prompts')}, ${plural(r.days, 'day', 'days')}" height="24"></a>`;
+// The agents' marks, from Lobe Icons (MIT, (c) 2023 LobeHub, github.com/lobehub/lobe-icons)
+const CLAUDE_CODE = '<svg height="20" aria-hidden="true" viewBox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z" fill="#D97757" fill-rule="evenodd"></path></svg>';
+const CODEX = '<svg height="20" aria-hidden="true" viewBox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg"><path d="M19.503 0H4.496A4.496 4.496 0 000 4.496v15.007A4.496 4.496 0 004.496 24h15.007A4.496 4.496 0 0024 19.503V4.496A4.496 4.496 0 0019.503 0z" fill="#fff"></path><path d="M9.064 3.344a4.578 4.578 0 012.285-.312c1 .115 1.891.54 2.673 1.275.01.01.024.017.037.021a.09.09 0 00.043 0 4.55 4.55 0 013.046.275l.047.022.116.057a4.581 4.581 0 012.188 2.399c.209.51.313 1.041.315 1.595a4.24 4.24 0 01-.134 1.223.123.123 0 00.03.115c.594.607.988 1.33 1.183 2.17.289 1.425-.007 2.71-.887 3.854l-.136.166a4.548 4.548 0 01-2.201 1.388.123.123 0 00-.081.076c-.191.551-.383 1.023-.74 1.494-.9 1.187-2.222 1.846-3.711 1.838-1.187-.006-2.239-.44-3.157-1.302a.107.107 0 00-.105-.024c-.388.125-.78.143-1.204.138a4.441 4.441 0 01-1.945-.466 4.544 4.544 0 01-1.61-1.335c-.152-.202-.303-.392-.414-.617a5.81 5.81 0 01-.37-.961 4.582 4.582 0 01-.014-2.298.124.124 0 00.006-.056.085.085 0 00-.027-.048 4.467 4.467 0 01-1.034-1.651 3.896 3.896 0 01-.251-1.192 5.189 5.189 0 01.141-1.6c.337-1.112.982-1.985 1.933-2.618.212-.141.413-.251.601-.33.215-.089.43-.164.646-.227a.098.098 0 00.065-.066 4.51 4.51 0 01.829-1.615 4.535 4.535 0 011.837-1.388zm3.482 10.565a.637.637 0 000 1.272h3.636a.637.637 0 100-1.272h-3.636zM8.462 9.23a.637.637 0 00-1.106.631l1.272 2.224-1.266 2.136a.636.636 0 101.095.649l1.454-2.455a.636.636 0 00.005-.64L8.462 9.23z" fill="url(#codex-fill)"></path><defs><linearGradient gradientUnits="userSpaceOnUse" id="codex-fill" x1="12" x2="12" y1="3" y2="21"><stop stop-color="#B1A7FF"></stop><stop offset=".5" stop-color="#7A9DFF"></stop><stop offset="1" stop-color="#3941FF"></stop></linearGradient></defs></svg>';
 const NAV = (base, here = '') => `<nav class="top" aria-label="Slopcard"><a class="mark" href="${base}/">${markSvg(20)}slopcard</a><span class="links"><a href="${base}/"${here === 'home' ? ' aria-current="page"' : ''}>Home</a><a href="${base}/directory"${here === 'directory' ? ' aria-current="page"' : ''}>Directory</a></span></nav>`;
 const HEAD = (base, title, desc, path, extra = '', image = `${base}/og.png`) => `<!doctype html>
 <html lang="en">
@@ -172,6 +175,8 @@ const HEAD = (base, title, desc, path, extra = '', image = `${base}/og.png`) => 
 <meta property="og:image" content="${image}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="${base}/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="${base}/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="${base}/apple-touch-icon.png">
 <link rel="canonical" href="${base}${path}">
 ${extra}`;
 
@@ -191,10 +196,8 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset
 ${CARD_CSS}`;
 
 const SITE_CSS = `
-main{max-width:760px;margin:0 auto;padding:32px 24px 64px}
+main{max-width:760px;margin:0 auto;padding:24px 24px 64px}
 .top{display:flex;align-items:center;justify-content:space-between;height:48px}
-.hero{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-top:48px}
-.wire{flex:none;width:300px;border-radius:12px;background:#fff;overflow:hidden;box-shadow:0 0 0 1px rgba(10,10,10,.06),0 1px 1px rgba(10,10,10,.06),0 12px 32px rgba(10,10,10,.14)}
 .chrome{display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;background:var(--wash);border-bottom:1px solid var(--line)}
 .chrome i{width:8px;height:8px;border-radius:50%;background:var(--line)}
 .chrome span{flex:1;margin-left:8px;height:20px;border-radius:8px;background:#fff;font:400 12px/20px var(--mono);color:var(--quiet);text-align:center}
@@ -205,35 +208,76 @@ main{max-width:760px;margin:0 auto;padding:32px 24px 64px}
 .w-h{width:70%;height:16px;border-radius:2px;background:var(--line)}
 .w-t{height:8px;border-radius:2px;background:var(--line)}
 .w-t.short{width:80%}
-.w-img{height:96px;margin-top:4px;border-radius:8px;background:var(--ground)}
+.w-img{height:96px;margin-top:4px;border-radius:8px;background:var(--wash)}
 .w-foot{display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding-top:12px;border-top:1px solid var(--line)}
+.intro{margin:48px 0 40px}
+body.one{display:flex;flex-direction:column;min-height:100dvh}
+body.one main{flex:1;display:flex;flex-direction:column;width:100%;max-width:1040px;padding-bottom:0}
+.lead{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:64px;align-items:center;padding:8px 0 16px}
+.with{margin:0 0 12px;color:var(--quiet);text-wrap:pretty}
+.agent{color:var(--ink);font-weight:500;white-space:nowrap}
+.agent svg{vertical-align:-4px;margin-right:6px}
+.term{display:flex;align-items:flex-start;gap:16px;padding:20px;border-radius:12px;background:var(--ink);color:#fff}
+.term p{flex:1;margin:0;overflow-wrap:anywhere}
+.term p:before{content:"›";color:#d97757;font-weight:700;margin-right:8px}
+.term [contenteditable]{border-bottom:1px solid #d97757;padding:0 2px}
+.term [contenteditable]:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:2px}
+.term .copy{background:#fff;color:var(--ink)}
+.cursor{display:inline-block;width:2px;height:20px;margin-left:4px;vertical-align:-4px;background:#d97757;animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.below{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:24px;margin-top:4px;font-size:14px}
+.trust{margin:0;color:var(--quiet)}
+.trust svg{vertical-align:-3px;margin-right:6px}
+.trust em{color:var(--ink)}
+.demo{position:relative;padding-top:40px}
+.wire{width:100%;border-radius:12px;background:#fff;overflow:hidden;box-shadow:0 0 0 1px rgba(10,10,10,.06),0 1px 1px rgba(10,10,10,.06),0 12px 32px rgba(10,10,10,.14)}
 .w-foot i{width:64px}
-.scene{position:relative;height:216px}
+.pop{position:absolute;right:8px;bottom:72px;transform-origin:80% 110%;animation:pop .3s cubic-bezier(.16,1,.3,1) .8s backwards}
+.pop>div{zoom:.8}
+.pop:after{content:"";position:absolute;right:48px;bottom:-6px;width:12px;height:12px;background:#fff;transform:rotate(45deg);box-shadow:1px 1px 0 rgba(10,10,10,.08)}
+.pop-hit{position:absolute;inset:0;border-radius:12px}
+.demo .w-foot .badge{animation:press .2s ease-out .6s}
+@keyframes pop{from{opacity:0;transform:scale(.3)}}
+@keyframes press{50%{transform:scale(.95)}}
+@media (prefers-reduced-motion:reduce){.pop,.demo .w-foot .badge,.cursor{animation:none}}
+.recent{padding-bottom:16px}
+.recent-top{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px}
+.recent h2{margin:0;font-size:17px;letter-spacing:0}
+.recent-top a{font-size:14px;font-weight:500;color:var(--quiet);text-decoration:none}
+.recent-top a:hover{color:var(--ink)}
+.strip{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+.strip li{min-width:0}
+.strip li:nth-child(n+7){display:none}
+.strip b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.own{position:absolute;right:24px;bottom:24px}
+.scene{position:relative;flex:none;height:192px}
 .scene canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;transform:scaleX(-1)}
 h1{margin:0 0 16px;font-size:56px;line-height:1.05;letter-spacing:-.035em;font-weight:700;text-wrap:balance}
-.lede{margin:0 0 24px;font-size:19px;color:var(--quiet);text-wrap:pretty}
+.lede{margin:0 0 24px;font-size:20px;color:var(--quiet);text-wrap:pretty}
 .button{display:inline-flex;align-items:center;height:44px;padding:0 20px;border-radius:8px;background:var(--ink);color:#fff;font-weight:500;text-decoration:none;transition:transform .15s cubic-bezier(.16,1,.3,1)}
 .button:active{transform:scale(.97)}
-figure{margin:40px 0 0;padding:40px 24px 48px;background:var(--ground);border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:20px}
-hr{margin:48px 0;border:0;border-top:1px solid var(--line)}
-h2{margin:0 0 24px;font-size:28px;line-height:1.2;letter-spacing:-.02em;font-weight:700}
-.tabs{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:999px;margin-bottom:32px}
-.tabs button{font:inherit;font-size:14px;border:0;background:none;color:var(--quiet);padding:8px 16px;border-radius:999px;cursor:pointer}
-.tabs button[aria-selected="true"]{background:var(--wash);color:var(--ink);font-weight:500}
-[role="tabpanel"][hidden]{display:none}
-ol.steps{list-style:none;margin:0;padding:0;counter-reset:s}
-ol.steps>li{counter-increment:s;position:relative;padding:0 0 32px 48px}
-ol.steps>li:before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-size:14px;font-weight:500;display:grid;place-items:center}
-ol.steps>li:after{content:"";position:absolute;left:13.5px;top:36px;bottom:4px;width:1px;background:var(--line)}
-ol.steps>li:last-child:after{display:none}
-ol.steps h3{margin:0 0 8px;font-size:19px;font-weight:700;line-height:28px}
-ol.steps p{margin:0 0 8px;color:var(--quiet)}
-.paste{display:flex;align-items:flex-start;gap:16px;margin:16px 0 8px;padding:16px 16px 16px 20px;border:1px solid var(--line);border-radius:12px}
+h2{margin:0 0 8px;font-size:28px;line-height:1.2;letter-spacing:-.02em;font-weight:700}
+.by-hand{font:inherit;font-weight:500;color:var(--ink);background:none;border:0;padding:8px 0;line-height:28px;cursor:pointer}
+.by-hand:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.sheet{width:min(560px,calc(100% - 32px));padding:24px;border:0;border-radius:16px;background:#fff;color:var(--ink);font-size:14px;box-shadow:0 0 0 1px rgba(10,10,10,.06),0 12px 32px rgba(10,10,10,.14)}
+.sheet::backdrop{background:rgba(10,10,10,.4)}
+.sheet[open]{animation:sheet-in .2s cubic-bezier(.16,1,.3,1)}
+.sheet[open]::backdrop{animation:fade .2s cubic-bezier(.16,1,.3,1)}
+@keyframes sheet-in{from{opacity:0;transform:scale(.97)}}
+@keyframes fade{from{opacity:0}}
+@keyframes sheet-up{from{transform:translateY(100%)}}
+.sheet-top{display:flex;align-items:center;justify-content:space-between}
+.sheet h2{margin:0;font-size:17px;letter-spacing:0}
+.x{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:8px;background:none;color:var(--quiet);cursor:pointer}
+.x:hover{color:var(--ink)}
+.sheet p{margin:16px 0 8px;color:var(--quiet)}
+@media (prefers-reduced-motion:reduce){.sheet[open],.sheet[open]::backdrop{animation:fade .2s}}
+.paste{display:flex;align-items:flex-start;gap:16px;margin:0;padding:16px 16px 16px 20px;border:1px solid var(--line);border-radius:12px}
 .paste p,.paste code{flex:1;margin:0;color:var(--ink);font-size:17px;line-height:1.55;overflow-wrap:anywhere}
 .paste code{font:14px/1.6 var(--mono)}
 .paste [contenteditable]{border-bottom:1px solid #999;padding:0 2px}
 .paste [contenteditable]:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:2px}
-.copy{flex:none;font:inherit;font-size:14px;font-weight:500;min-width:72px;padding:8px 16px;border-radius:8px;border:0;background:var(--ink);color:#fff;cursor:pointer}
+.copy{flex:none;font:inherit;font-size:14px;font-weight:500;min-width:72px;height:44px;padding:0 16px;border-radius:8px;border:0;background:var(--ink);color:#fff;cursor:pointer}
 .copy:active{transform:scale(.97)}
 .wall{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:24px 20px}
 .wall li{min-width:0}
@@ -247,13 +291,7 @@ ol.steps p{margin:0 0 8px;color:var(--quiet)}
 .out{font:400 14px/1.5 var(--mono);color:var(--quiet);text-decoration:none;overflow-wrap:anywhere}
 .out:hover{text-decoration:underline}
 .empty{margin:0;color:var(--quiet)}
-dl.facts{margin:0}
-dl.facts dt{font-weight:700;margin-top:16px}
-dl.facts dt:first-child{margin-top:0}
-dl.facts dd{margin:4px 0 0;color:var(--quiet)}
-footer.foot{display:flex;justify-content:flex-end;padding:12px 24px 32px}
-@media (max-width:640px){.wall{grid-template-columns:1fr 1fr;gap:20px 12px}.hero{flex-direction:column;align-items:flex-start;margin-top:24px}.wire{width:100%}.scene{height:180px}h1{font-size:40px}.lede{font-size:17px}.paste{flex-direction:column}.copy{align-self:flex-start}figure{padding:32px 16px 40px;margin-left:-8px;margin-right:-8px}.wall li{flex-direction:column;align-items:flex-start;gap:4px}}
-.intro{margin:48px 0 40px}
+@media (max-width:640px){.wall{grid-template-columns:1fr 1fr;gap:20px 12px}.lead{grid-template-columns:1fr;gap:40px;padding:24px 0 40px}.strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -24px;padding:0 24px;scroll-padding:0 24px}.strip li{flex:0 0 60%;scroll-snap-align:start}.strip li:nth-child(n+7){display:block}.term{flex-direction:column}.term .copy{align-self:flex-start}.sheet{width:100%;max-width:none;margin:auto 0 0;border-radius:16px 16px 0 0;padding-bottom:32px}.sheet[open]{animation:sheet-up .25s cubic-bezier(.16,1,.3,1)}.wire{width:100%}.scene{height:180px}h1{font-size:40px}.lede{font-size:17px}.paste{flex-direction:column}.copy{align-self:flex-start}.wall li{flex-direction:column;align-items:flex-start;gap:4px}}
 `;
 
 // the directory: every listed site's tile
@@ -261,129 +299,64 @@ const wallList = (base, wall) => wall.length
   ? `<ul class="wall">${wall.map((r) => `<li><a class="tile" href="${base}/r/${esc(r.slug)}">${r.image ? `<img src="${esc(artSrc(base, r.slug, 640))}" alt="" loading="lazy" decoding="async">` : `<span class="noart">${markSvg(48)}</span>`}<b>${esc(r.name)}</b><span class="n"><strong>${num(r.prompts)}</strong> prompts · ${plural(r.days, 'day', 'days')}</span></a><a class="out" href="${esc(r.url)}" rel="ugc noopener" target="_blank">${esc(host(r.url))}</a></li>`).join('')}</ul>`
   : `<p class="empty">No sites yet. Put the badge on yours and it shows up here.</p>`;
 
-function landing(base, hero, self = null) {
+function landing(base, hero, self = null, recent = []) {
   const ask = 'Read and follow taylor.fyi/slopcard/skill.md to put a slopcard on my site, ';
   return HEAD(base, `${NAME}: proof of slop`, 'A badge that shows how much work went into a site made with AI: the prompts, hours and days, counted from your agents\' own logs.', '/') + `<style>${BASE_CSS}${SITE_CSS}</style>
 </head>
-<body>
+<body class="one">
 <main>
   ${NAV(base, 'home')}
-
-  <div class="hero">
+  <div class="lead">
     <div>
       <h1>Proof of slop</h1>
-      <p class="lede">A badge that shows how much work went into a site made with AI: the prompts, hours and days, counted from your agents' own logs.</p>
-      <a class="button" href="#how">Get your slopcard</a>
-    </div>
-    <div class="wire">
-      <div class="chrome" aria-hidden="true"><i></i><i></i><i></i><span>yoursite.com</span></div>
-      <div class="site">
-        <div class="w-top" aria-hidden="true"><b></b><i></i><i></i></div>
-        <div class="w-h" aria-hidden="true"></div>
-        <div class="w-t" aria-hidden="true"></div>
-        <div class="w-t short" aria-hidden="true"></div>
-        <div class="w-img" aria-hidden="true"></div>
-        <div class="w-foot"><i aria-hidden="true"></i>${badgeLink(base, self || hero)}</div>
+      <p class="lede">A badge for your footer that counts the prompts, hours and days behind a site made with AI. Did you one-shot it?</p>
+      <p class="with" id="get">Paste this into <span class="agent">${CLAUDE_CODE}Claude Code</span> or <span class="agent">${CODEX}Codex</span> in your site's folder.</p>
+      <div class="term">
+        <p id="ask">${esc(ask)}<span contenteditable="true" spellcheck="false" id="site" role="textbox" aria-label="Your site">yoursite.com</span>.<i class="cursor" aria-hidden="true"></i></p>
+        <button class="copy" type="button" data-copy="ask">Copy</button>
+      </div>
+      <div class="below">
+      <p class="trust"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Prompts and code are <em>never</em> shared. Only counts.</p>
+      <button class="by-hand" type="button" aria-haspopup="dialog" aria-controls="hand">Or do it by hand</button>
       </div>
     </div>
+    <div class="demo">
+      <div class="wire">
+        <div class="chrome" aria-hidden="true"><i></i><i></i><i></i><span>${esc(host(hero.url))}</span></div>
+        <div class="site">
+          <div class="w-top" aria-hidden="true"><b></b><i></i><i></i></div>
+          <div class="w-h" aria-hidden="true"></div>
+          <div class="w-t" aria-hidden="true"></div>
+          <div class="w-t short" aria-hidden="true"></div>
+          <div class="w-img" aria-hidden="true"></div>
+          <div class="w-foot"><i aria-hidden="true"></i>${badgeLink(base, hero)}</div>
+        </div>
+      </div>
+      <div class="pop"><div inert>${card(hero, base, { art: '' })}</div><a class="pop-hit" href="${base}/r/${esc(hero.slug)}" aria-label="Open the slopcard for ${esc(host(hero.url))}"></a></div>
+    </div>
   </div>
-
-  <figure>
-    ${badgeLink(base, hero)}
-    ${card(hero, base)}
-  </figure>
-
-  <hr>
-
-  <h2 id="how">How to get one</h2>
-  <div class="tabs" role="tablist" aria-label="How to get a slopcard">
-    <button role="tab" id="tab-ai" aria-controls="ai" aria-selected="true">With your AI</button>
-    <button role="tab" id="tab-hand" aria-controls="hand" aria-selected="false" tabindex="-1">By hand</button>
+  ${recent.length ? `<section class="recent" aria-labelledby="recent">
+    <div class="recent-top"><h2 id="recent">Recent slopcards</h2><a href="${base}/directory">All sites</a></div>
+    <ul class="strip">${recent.map((r) => `<li><a class="tile" href="${base}/r/${esc(r.slug)}">${r.image ? `<img src="${esc(artSrc(base, r.slug, 640))}" alt="" loading="lazy" decoding="async">` : `<span class="noart">${markSvg(48)}</span>`}<b>${esc(r.name)}</b><span class="n"><strong>${num(r.prompts)}</strong> ${r.prompts === 1 ? 'prompt' : 'prompts'}</span></a></li>`).join('')}</ul>
+  </section>` : ''}
+<dialog class="sheet" id="hand" aria-labelledby="hand-title">
+  <div class="sheet-top"><h2 id="hand-title">By hand</h2><button class="x" type="button" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <p>In your site's folder, with Node 18 or newer (or swap <code>node</code> for <code>bun</code>):</p>
+  <div class="paste">
+    <code id="get-cmd">mkdir -p ~/.slopcard &amp;&amp; curl -fsSL ${esc(base)}/slopcard.mjs -o ~/.slopcard/slopcard.mjs &amp;&amp; node ~/.slopcard/slopcard.mjs</code>
+    <button class="copy" type="button" data-copy="get-cmd">Copy</button>
   </div>
-
-  <section id="ai" role="tabpanel" aria-labelledby="tab-ai">
-    <ol class="steps">
-      <li>
-        <h3>Copy this to your AI</h3>
-        <p>Claude Code or Codex, in the folder your site was built in. Change the site to yours.</p>
-        <div class="paste">
-          <p id="ask">${esc(ask)}<span contenteditable="true" spellcheck="false" id="site" role="textbox" aria-label="Your site">yoursite.com</span>.</p>
-          <button class="copy" type="button" data-copy="ask">Copy</button>
-        </div>
-      </li>
-      <li>
-        <h3>Check the numbers</h3>
-        <p>It reads your agents' logs, shows you exactly what it will send, and asks before sending.</p>
-      </li>
-      <li>
-        <h3>Put the badge on your site</h3>
-        <p>It adds the badge to your footer and, if you say yes, a note so your agents update it every time they deploy. Once the badge is live, your site joins <a href="${base}/directory">the directory</a>.</p>
-      </li>
-    </ol>
-  </section>
-
-  <section id="hand" role="tabpanel" aria-labelledby="tab-hand" hidden>
-    <ol class="steps">
-      <li>
-        <h3>Get the counter</h3>
-        <p>It needs Node 18 or newer. Run this in your site's folder:</p>
-        <div class="paste">
-          <code id="get">mkdir -p ~/.slopcard &amp;&amp; curl -fsSL ${esc(base)}/slopcard.mjs -o ~/.slopcard/slopcard.mjs &amp;&amp; node ~/.slopcard/slopcard.mjs</code>
-          <button class="copy" type="button" data-copy="get">Copy</button>
-        </div>
-      </li>
-      <li>
-        <h3>Send your slopcard</h3>
-        <p>It shows exactly what it will send and asks first.</p>
-        <div class="paste">
-          <code id="send">node ~/.slopcard/slopcard.mjs submit --url https://yoursite.com</code>
-          <button class="copy" type="button" data-copy="send">Copy</button>
-        </div>
-      </li>
-      <li>
-        <h3>Paste the badge</h3>
-        <p>It prints one line of HTML. Put it in your footer. Run the send step again after more work to update your numbers.</p>
-      </li>
-    </ol>
-  </section>
-
-
-  <hr>
-
-  <h2>What it reads and sends</h2>
-  <dl class="facts">
-    <dt>It reads your agents' logs, on your computer</dt>
-    <dd>Claude Code and Codex keep a log of every session. It counts only the work that touched your site's folder.</dd>
-    <dt>It sends counts, nothing else</dt>
-    <dd>How many prompts, hours, days and tokens. Never what you typed, your code or file names.</dd>
-    <dt>It's self-reported</dt>
-    <dd>Anyone could edit their numbers before sending. A site joins the directory only once its badge is live on it.</dd>
-  </dl>
-
+  <p>Then send it. It prints the badge to paste in your footer.</p>
+  <div class="paste">
+    <code id="send">node ~/.slopcard/slopcard.mjs submit --url https://yoursite.com</code>
+    <button class="copy" type="button" data-copy="send">Copy</button>
+  </div>
+</dialog>
 </main>
-<div class="scene" data-scene role="img" aria-label="Taylor walks in, drops to all fours and eats out of a trough of slop that little Clawds keep bringing"><canvas></canvas></div>
-${self ? `<footer class="foot">${badgeLink(base, self)}</footer>` : ''}
+<div class="scene" data-scene role="img" aria-label="Taylor walks in, drops to all fours and eats out of a trough of slop that little Clawds keep bringing"><canvas></canvas>${self ? `<div class="own">${badgeLink(base, self)}</div>` : ''}</div>
 <script async src="${base}/embed.js"></script>
 <script defer src="${base}/scene.js"></script>
 <script>
-// tabs
-const tabs = [...document.querySelectorAll('[role="tab"]')];
-function pick(t, focus) {
-  for (const x of tabs) {
-    const on = x === t;
-    x.setAttribute('aria-selected', on);
-    x.tabIndex = on ? 0 : -1;
-    document.getElementById(x.getAttribute('aria-controls')).hidden = !on;
-  }
-  if (focus) t.focus();
-}
-tabs.forEach((t, i) => {
-  t.addEventListener('click', () => pick(t));
-  t.addEventListener('keydown', (e) => {
-    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-    if (d) { e.preventDefault(); pick(tabs[(i + d + tabs.length) % tabs.length], true); }
-  });
-});
 // copy
 for (const b of document.querySelectorAll('.copy')) {
   b.addEventListener('click', async () => {
@@ -393,6 +366,14 @@ for (const b of document.querySelectorAll('.copy')) {
     setTimeout(() => (b.textContent = 'Copy'), 1600);
   });
 }
+// by hand: a sheet over the page, closed by its X, Escape, or a click outside it
+const hand = document.getElementById('hand');
+document.querySelector('.by-hand').addEventListener('click', () => hand.showModal());
+hand.querySelector('.x').addEventListener('click', () => hand.close());
+hand.addEventListener('click', (e) => {
+  const r = hand.getBoundingClientRect();
+  if (e.target === hand && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) hand.close();
+});
 const site = document.getElementById('site');
 site.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); site.blur(); } });
 </script>
@@ -718,6 +699,16 @@ async function badgeSeen(env, r, req) {
 }
 
 // ---------- routing ----------
+// Static text (skill.md, the counter) goes out as UTF-8: without a charset, browsers read text/markdown as Windows-1252
+// and every '·' shows up as 'Â·'.
+function withCharset(res) {
+  const type = res.headers.get('content-type') || '';
+  if (!/^(text\/|application\/(javascript|json))/.test(type) || /charset=/i.test(type)) return res;
+  const headers = new Headers(res.headers);
+  headers.set('content-type', type + '; charset=utf-8');
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+}
+
 export default {
   async fetch(req, env, ctx) {
     RESIZE = env.RESIZE === '1';
@@ -738,7 +729,9 @@ export default {
         // (Slopcard's own slopcard, in the footer like everyone else's, once it has one)
         const own = await D.prepare('SELECT * FROM cards WHERE url = ? ORDER BY updated DESC LIMIT 1').bind(base).first();
         const self = own ? { ...own, by_day: JSON.parse(own.by_day), tools: JSON.parse(own.tools) } : null;
-        return html(landing(base, hero, self), 200, { 'cache-control': PAGE_CACHE });
+        // (the latest sites with a live badge, across the bottom)
+        const { results: recent } = await D.prepare('SELECT slug, name, url, prompts, days, image FROM cards WHERE listed = 1 GROUP BY url HAVING updated = MAX(updated) ORDER BY updated DESC LIMIT 12').all();
+        return html(landing(base, hero, self, (recent || []).filter((r) => r.url !== EXAMPLE.url)), 200, { 'cache-control': PAGE_CACHE });
       }
       if (p === '/directory') {
         const { results } = await (await db(env)).prepare('SELECT slug, name, url, prompts, days, image FROM cards WHERE listed = 1 GROUP BY url HAVING updated = MAX(updated) ORDER BY updated DESC LIMIT 100').all();
@@ -767,7 +760,7 @@ export default {
         const { key_hash, ...pub } = r;
         return json(pub);
       }
-      return env.ASSETS.fetch(req);
+      return withCharset(await env.ASSETS.fetch(req));
     } catch (e) {
       console.error(e);
       return p.startsWith('/api/') ? json({ error: 'Something broke on our side. Nothing was saved. Try again.' }, 500) : html(notFound(base), 500);

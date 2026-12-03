@@ -52,7 +52,7 @@ The numbers are self-reported: anyone could change them before sending. A site i
 
 ## What's here
 
-- `slopcard.mjs`: the counter. One file, no dependencies, Node 18 or newer.
+- `slopcard.mjs`: the counter. One file, no dependencies. Runs on Node 18 or newer, Bun or Deno (`deno run -A`).
 - `skill.md`: the instructions any coding agent can follow.
 - `site/`: the Cloudflare Worker behind taylor.fyi/slopcard. It serves the pages, the badges, `embed.js` and the API, with the cards in D1.
 
