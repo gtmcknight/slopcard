@@ -883,8 +883,8 @@ async function submit(req, env, base, ctx) {
   return json({ slug, page: `${base}/r/${slug}`, badge: `${base}/badge/${slug}.svg`, listed: !!visible, ...(newKey ? { key: newKey } : {}) });
 }
 
-// A badge loading on its own site lists the site: the first time an unlisted card's badge is fetched from a page on
-// the card's own host, read the card's page and list it if the badge is there. The Referer only starts the check
+// A badge loading on its own site lists the site: the first time an unlisted card's badge (or its card, by a click
+// on the badge) is fetched from a page on the card's own host, read the card's page and list it if the badge is there. The Referer only starts the check
 // (anyone can fake one); the page itself decides. At most one check an hour per card.
 const bare = (h) => h.replace(/^www\./, '');
 const shown = (r) => r.listed === 1 && r.review === 'ok';
@@ -946,6 +946,8 @@ export default {
       let m = p.match(/^\/r\/([a-z0-9-]{1,64})$/);
       if (m) {
         const r = await getCard(env, m[1]);
+        // (a site that serves its own copy of the badge never loads ours: a click through from it starts the same check)
+        if (r && r.slug !== 'example' && r.listed !== 1) ctx.waitUntil(badgeSeen(env, r, req).catch((e) => console.error(e)));
         return r && r.review !== 'block' ? html(cardPage(base, r, url.searchParams.has('embed'), url.searchParams.get('theme') === 'dark'), 200, { 'cache-control': PAGE_CACHE }) : html(notFound(base), 404);
       }
       m = p.match(/^\/badge\/([a-z0-9-]{1,64})\.svg$/);

@@ -35,6 +35,7 @@ The counter is the `slopcard` package on npm: `npx -y slopcard` with Node 18 or 
 
 3. **Put the badge on the site.** Paste the two lines step 2 printed. The first is the badge, a plain link that works anywhere. The second opens the card in place.
    - **The site's code is here:** the badge goes in the footer, or wherever the site keeps small credits; the script once per page. The badge follows the visitor's light or dark mode; a site with only one look pins it with `?theme=light` or `?theme=dark` on the image address. A Content-Security-Policy that blocks other scripts: use the badge line alone; it still links to the card.
+   - **Keep the image address on taylor.fyi.** A copy of the badge saved into the site never updates its number, and the site isn't listed until someone clicks it.
    - **React, Next.js, Vue and other apps:** the badge goes in the footer component as it is. The script goes once in the page shell, outside components: in Next.js, `<Script src="https://taylor.fyi/slopcard/embed.js" strategy="afterInteractive" />` from `next/script` in the root layout; elsewhere, the `<script>` line in `index.html`.
    - **A README:** the first line alone.
    - **A site builder:** give your user the lines and where they go: Squarespace (Settings, Advanced, Code Injection, Footer), Webflow (Site settings, Custom code, Footer code), WordPress (a plugin such as WPCode, footer), Framer (an Embed component in the footer), Wix (Settings, Custom code, Body end), Ghost (Settings, Code injection, Site footer).
