@@ -38,6 +38,7 @@ The counter is the `slopcard` package on npm: `npx -y slopcard` with Node 18 or 
    - **React, Next.js, Vue and other apps:** the badge goes in the footer component as it is. The script goes once in the page shell, outside components: in Next.js, `<Script src="https://taylor.fyi/slopcard/embed.js" strategy="afterInteractive" />` from `next/script` in the root layout; elsewhere, the `<script>` line in `index.html`.
    - **A README:** the first line alone.
    - **A site builder:** give your user the lines and where they go: Squarespace (Settings, Advanced, Code Injection, Footer), Webflow (Site settings, Custom code, Footer code), WordPress (a plugin such as WPCode, footer), Framer (an Embed component in the footer), Wix (Settings, Custom code, Body end), Ghost (Settings, Code injection, Site footer).
+   - **No share image?** The card's picture is the site's `og:image`; without one it shows a placeholder. Offer your user one (1200×630; a real screenshot of the site works) and ship it with the badge. Added after the card is listed, it shows after the next `npx -y slopcard submit --yes`.
 
    Commit the badge with `slopcard.json`. Ship the site the way it's normally shipped, once your user says go.
 
@@ -66,5 +67,5 @@ The counter is the `slopcard` package on npm: `npx -y slopcard` with Node 18 or 
 ## Ground rules
 
 - Send only after your user says yes to the dry run, and send the counts exactly as the counter made them.
-- Change only the site's files: the badge and `slopcard.json`, and with a yes, the hook and the `AGENTS.md` note. Their agent and log settings stay as they are.
+- Change only the site's files: the badge and `slopcard.json`, and with a yes, the share image, the hook and the `AGENTS.md` note. Their agent and log settings stay as they are.
 - `slopcard.json` goes in the repo. `~/.slopcard` and its key stay on this computer.
