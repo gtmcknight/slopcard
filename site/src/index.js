@@ -292,7 +292,7 @@ h2{margin:0 0 8px;font-size:28px;line-height:1.2;letter-spacing:-.02em;font-weig
 .paste [contenteditable]:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:2px}
 .copy{flex:none;font:inherit;font-size:14px;font-weight:500;min-width:72px;height:44px;padding:0 16px;border-radius:8px;border:0;background:var(--ink);color:#fff;cursor:pointer}
 .copy:active{transform:scale(.97)}
-.wall{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:24px 16px}
+.wall{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 24px}
 .wall li{min-width:0}
 .tile{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--ink)}
 .tile img,.tile .noart{display:block;width:100%;aspect-ratio:1200/630;object-fit:cover;border-radius:12px;background:var(--ground);margin-bottom:8px;outline:1px solid rgba(10,10,10,.1);outline-offset:-1px;transition:transform .2s cubic-bezier(.16,1,.3,1)}
@@ -304,13 +304,13 @@ h2{margin:0 0 8px;font-size:28px;line-height:1.2;letter-spacing:-.02em;font-weig
 .out{display:block;font:400 14px/1.5 var(--mono);color:var(--quiet);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .out:hover{text-decoration:underline}
 .empty{margin:0;color:var(--quiet)}
-@media (max-width:900px){.wall,.strip{grid-template-columns:repeat(4,minmax(0,1fr))}.strip li:nth-child(n+5){display:none}}
-@media (max-width:640px){.wall{grid-template-columns:1fr 1fr;gap:20px 12px}.lead{grid-template-columns:1fr;gap:40px;padding:24px 0 40px}.strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -24px;padding:0 24px;scroll-padding:0 24px}.strip li{flex:0 0 60%;scroll-snap-align:start}.strip li:nth-child(n+7){display:block}.term{flex-direction:column}.term .copy{align-self:flex-start}.sheet{width:100%;max-width:none;margin:auto 0 0;border-radius:16px 16px 0 0;padding-bottom:32px}.sheet[open]{animation:sheet-up .25s cubic-bezier(.16,1,.3,1)}.wire{width:100%}.scene{height:180px}h1{font-size:40px}.lede{font-size:17px}.paste{flex-direction:column}.copy{align-self:flex-start}.wall li{flex-direction:column;align-items:flex-start;gap:4px}}
+@media (max-width:900px){.wall{grid-template-columns:1fr 1fr}.strip{grid-template-columns:repeat(4,minmax(0,1fr))}.strip li:nth-child(n+5){display:none}}
+@media (max-width:640px){.wall{grid-template-columns:1fr}.lead{grid-template-columns:1fr;gap:40px;padding:24px 0 40px}.strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -24px;padding:0 24px;scroll-padding:0 24px}.strip li{flex:0 0 60%;scroll-snap-align:start}.strip li:nth-child(n+7){display:block}.term{flex-direction:column}.term .copy{align-self:flex-start}.sheet{width:100%;max-width:none;margin:auto 0 0;border-radius:16px 16px 0 0;padding-bottom:32px}.sheet[open]{animation:sheet-up .25s cubic-bezier(.16,1,.3,1)}.wire{width:100%}.scene{height:180px}h1{font-size:40px}.lede{font-size:17px}.paste{flex-direction:column}.copy{align-self:flex-start}.wall li{flex-direction:column;align-items:flex-start;gap:4px}}
 `;
 
 // the directory: every listed site's tile
 const wallList = (base, wall) => wall.length
-  ? `<ul class="wall">${wall.map((r) => `<li><a class="tile" href="${base}/r/${esc(r.slug)}">${r.image ? `<img src="${esc(artSrc(base, r.slug, 640))}" alt="" loading="lazy" decoding="async">` : `<span class="noart">${markSvg(48)}</span>`}<b>${esc(r.name)}</b><span class="n"><strong>${num(r.prompts)}</strong> prompts · ${plural(r.days, 'day', 'days')}</span></a><a class="out" href="${esc(r.url)}" title="${esc(host(r.url))}" rel="ugc noopener" target="_blank">${esc(host(r.url))}</a></li>`).join('')}</ul>`
+  ? `<ul class="wall">${wall.map((r) => `<li><a class="tile" href="${base}/r/${esc(r.slug)}">${r.image ? `<img src="${esc(artSrc(base, r.slug, 960))}" alt="" loading="lazy" decoding="async">` : `<span class="noart">${markSvg(48)}</span>`}<b>${esc(r.name)}</b><span class="n"><strong>${num(r.prompts)}</strong> prompts · ${plural(r.days, 'day', 'days')}</span></a><a class="out" href="${esc(r.url)}" title="${esc(host(r.url))}" rel="ugc noopener" target="_blank">${esc(host(r.url))}</a></li>`).join('')}</ul>`
   : `<p class="empty">No sites yet. Put the badge on yours and it shows up here.</p>`;
 
 function landing(base, hero, self = null, recent = []) {
