@@ -315,7 +315,10 @@ const wallList = (base, wall) => wall.length
 
 function landing(base, hero, self = null, recent = []) {
   const ask = 'Read and follow taylor.fyi/slopcard/skill.md to put a slopcard on my site, ';
-  return HEAD(base, `${NAME}: proof of slop`, 'A badge that shows how much work went into a site made with AI: the prompts, hours and days, counted from your agents\' own logs.', '/') + `<style>${BASE_CSS}${SITE_CSS}</style>
+  const about = 'A badge that shows how much work went into a site made with AI: the prompts, hours and days, counted from your agents\' own logs.';
+  // what the page is, for search engines and agents (the same @id taylor.fyi's homepage gives it)
+  const ld = { '@context': 'https://schema.org', '@type': 'WebApplication', '@id': 'https://taylor.fyi/slopcard/#toy', name: NAME, url: `${base}/`, description: about, image: `${base}/og.png`, applicationCategory: 'DeveloperApplication', operatingSystem: 'Web', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, creator: { '@type': 'Person', '@id': 'https://taylor.fyi/#person', name: 'Taylor McKnight', url: 'https://taylor.fyi/' }, isPartOf: { '@type': 'WebSite', '@id': 'https://taylor.fyi/#website', name: 'Taylor McKnight', url: 'https://taylor.fyi/' } };
+  return HEAD(base, `${NAME}: proof of slop`, about, '/', `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`) + `<style>${BASE_CSS}${SITE_CSS}</style>
 </head>
 <body class="one">
 <main>
